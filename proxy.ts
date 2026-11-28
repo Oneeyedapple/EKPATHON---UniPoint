@@ -8,7 +8,7 @@ export async function proxy(request: NextRequest) {
   const isProtected =
     (pathname.startsWith('/staff') && !pathname.startsWith('/staff/login')) ||
     pathname.startsWith('/ops') ||
-    pathname.startsWith('/api/staff') ||
+    (pathname.startsWith('/api/staff') && pathname !== '/api/staff/login') ||
     pathname.startsWith('/api/ops');
   if (isProtected) {
     const ok = await verifyStaffSession(request.cookies.get(STAFF_COOKIE)?.value);

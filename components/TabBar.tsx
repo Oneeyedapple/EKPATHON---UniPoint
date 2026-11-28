@@ -8,7 +8,7 @@ const TABS = [
   { href: '/', label: 'Αναφορά', Icon: IconReport, match: (p: string) => p === '/' || p.startsWith('/i/') || p.startsWith('/p/') },
   { href: '/map', label: 'Χάρτης', Icon: IconMap, match: (p: string) => p.startsWith('/map') },
   { href: '/list', label: 'Λίστα', Icon: IconList, match: (p: string) => p.startsWith('/list') },
-  { href: '/index', label: 'Δείκτης', Icon: IconIndex, match: (p: string) => p.startsWith('/index') },
+  { href: '/deiktis', label: 'Δείκτης', Icon: IconIndex, match: (p: string) => p.startsWith('/deiktis') },
   { href: '/help', label: 'Βοήθεια', Icon: IconHelp, match: (p: string) => ['/help', '/accessibility', '/privacy'].some((x) => p.startsWith(x)) },
 ];
 

@@ -54,7 +54,13 @@ export function MapView({ points }: { points: MapPoint[] }) {
           iconSize: [34, 34],
           iconAnchor: [17, 17],
         });
-        const marker = L.marker([p.lat, p.lng], { icon, keyboard: true, title: label, alt: label });
+        const marker = L.marker([p.lat, p.lng], {
+          icon,
+          keyboard: true,
+          title: label,
+          alt: label,
+          zIndexOffset: p.level * 1000, // τα προβλήματα πάντα πάνω από τα πράσινα
+        });
         marker.bindPopup(
           `<strong>${esc(p.name)}</strong><br>${esc(p.building)} · ${esc(p.institution)}<br>${esc(
             LEVEL[p.level][0].toUpperCase() + LEVEL[p.level].slice(1),

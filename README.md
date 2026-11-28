@@ -34,7 +34,7 @@
 
 ## 3. Έλεγχος
 
-- `/` αρχική · `/p/EKPA-DI-ELV-A` σελίδα σημείου · `/map` · `/list` · `/index`
+- `/` αρχική · `/p/EKPA-DI-ELV-A` σελίδα σημείου · `/map` · `/list` · `/deiktis` (Δείκτης)
 - `/staff` (με τον κωδικό επίδειξης) · `/staff/places` εκτύπωση QR · `/ops` κουμπιά demo · `/ops/inbox` email
 
 ## Τοπικά (προαιρετικό)
