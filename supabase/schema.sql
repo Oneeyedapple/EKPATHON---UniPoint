@@ -40,6 +40,7 @@ create table public.places (
   building_id uuid not null references public.buildings(id) on delete cascade,
   code text not null unique,
   name text not null,
+  location_hint text,
   floor text not null,
   floor_order int not null default 0,
   kind text not null check (kind in ('elevator','stairlift','ramp','toilet','room','escalator','other')),
@@ -357,7 +358,7 @@ begin
     v_last := null;
 
     for v_place in
-      select p.id as place_id, p.code, p.name, p.floor, p.level, b.name as building,
+      select p.id as place_id, p.code, p.name, p.location_hint, p.floor, p.level, b.name as building,
              o.incident_id, inc.category,
              count(o.id) as n, min(o.created_at) as first_at, max(o.created_at) as last_at,
              coalesce(array_agg(r.body order by r.created_at) filter (where r.body is not null), '{}') as texts
@@ -367,14 +368,14 @@ begin
         join public.incidents inc on inc.id = o.incident_id
         left join public.reports r on r.id = o.report_id
         where o.institution_id = v_inst.id and o.sent_at is null and inc.closed_at is null
-        group by p.id, p.code, p.name, p.floor, p.level, b.name, o.incident_id, inc.category
+        group by p.id, p.code, p.name, p.location_hint, p.floor, p.level, b.name, o.incident_id, inc.category
         order by min(o.created_at)
     loop
       v_token := encode(gen_random_bytes(24), 'hex');
       insert into public.action_tokens (token_hash, incident_id, action)
         values (encode(digest(v_token, 'sha256'), 'hex'), v_place.incident_id, 'in_progress');
       v_items := v_items || jsonb_build_object(
-        'code', v_place.code, 'name', v_place.name, 'building', v_place.building,
+        'code', v_place.code, 'name', v_place.name, 'hint', v_place.location_hint, 'building', v_place.building,
         'floor', v_place.floor, 'category', v_place.category, 'level', v_place.level,
         'reports', v_place.n, 'first_at', v_place.first_at, 'last_at', v_place.last_at,
         'texts', to_jsonb(v_place.texts), 'incident_id', v_place.incident_id, 'token', v_token);
@@ -490,6 +491,24 @@ begin
     (main, 'AUEB-MAIN-RMP-1','Ράμπα εισόδου Πατησίων',         'Ισόγειο', 0, 'ramp',      37.99398, 23.73240, 'ok'),
     (main, 'AUEB-MAIN-WC-2', 'Τουαλέτα ΑμεΑ 2ου ορόφου',       '2ος όροφος', 2, 'toilet', 37.99420, 23.73230, 'ok'),
     (main, 'AUEB-MAIN-RM-A', 'Αμφιθέατρο',                     'Ισόγειο', 0, 'room',      37.99405, 23.73210, 'ok');
+
+  -- Πού ακριβώς είναι κάθε σημείο (ενδεικτικά, αντικαθίστανται με τα πραγματικά)
+  update public.places p set location_hint = h.hint from (values
+    ('EKPA-DI-ELV-A',  'Δίπλα στην κεντρική είσοδο, αριστερά'),
+    ('EKPA-DI-ELV-B',  'Στο τέλος του διαδρόμου της πτέρυγας Β'),
+    ('EKPA-DI-RMP-1',  'Στην πλαϊνή είσοδο του αμφιθεάτρου'),
+    ('EKPA-DI-WC-0',   'Στον διάδρομο του ισογείου, δίπλα στις σκάλες'),
+    ('EKPA-DI-WC-1',   'Στον διάδρομο του 1ου ορόφου, δίπλα στον ανελκυστήρα'),
+    ('EKPA-DI-RM-A1',  'Πρώτη πόρτα δεξιά στον 1ο όροφο'),
+    ('EKPA-DI-LFT-1',  'Στη σκάλα που οδηγεί στη βιβλιοθήκη'),
+    ('EKPA-MED-ELV-1', 'Στο κεντρικό κλιμακοστάσιο'),
+    ('EKPA-MED-RMP-1', 'Στην κεντρική είσοδο'),
+    ('AUEB-MAIN-ELV-1','Στο κεντρικό φουαγιέ'),
+    ('AUEB-MAIN-ELV-2','Στην είσοδο από την οδό Δεριγνύ'),
+    ('AUEB-MAIN-RMP-1','Στην είσοδο από την οδό Πατησίων'),
+    ('AUEB-MAIN-WC-2', 'Στον διάδρομο του 2ου ορόφου'),
+    ('AUEB-MAIN-RM-A', 'Στο ισόγειο, μετά το φουαγιέ')
+  ) as h(code, hint) where p.code = h.code;
 
   insert into public.qr_reports (place_id, problem, reporter_hash)
     select id, 'unreadable', 'demo-qr' from public.places where code = 'EKPA-DI-LFT-1';

@@ -48,7 +48,10 @@ export default async function StaffHome() {
                   <tr key={i.id}>
                     <th scope="row">
                       <Link href={`/staff/incidents/${i.id}`}>{p.name}</Link>
-                      <div className="hint">{p.institution.short_name} · {p.building.name} · {p.floor}</div>
+                      <div className="hint">
+                        {p.location_hint ? `${p.location_hint} · ` : ''}
+                        {p.institution.short_name} · {p.building.name} · {p.floor}
+                      </div>
                     </th>
                     <td>{categoryLabel(i.category)}</td>
                     <td><StatusBadge level={p.level} /></td>

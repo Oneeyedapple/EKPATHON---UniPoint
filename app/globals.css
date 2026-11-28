@@ -436,3 +436,18 @@ th button {
 
 .card-link svg { width: 1.75rem; height: 1.75rem; flex: none; color: var(--primary); }
 .topbar .btn svg { width: 1.3rem; height: 1.3rem; }
+
+/* ---------- Πλαίσιο «Αναφέρετε για» ---------- */
+.place-summary {
+  display: flex; gap: 0.9rem; align-items: flex-start;
+  border: 2px solid var(--primary); border-radius: var(--radius);
+  background: var(--surface); padding: 0.9rem 1rem; margin: 0.5rem 0 1.25rem;
+}
+.place-summary svg { width: 2.25rem; height: 2.25rem; flex: none; color: var(--primary); }
+.place-summary p { margin: 0; }
+.place-summary .ps-label { color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+.place-summary .ps-name { font-size: 1.25rem; font-weight: 800; }
+.place-summary .ps-hint { font-weight: 600; margin-top: 0.15rem; }
+.place-summary .ps-meta { color: var(--muted); margin-top: 0.25rem; }
+.place-summary .ps-code { color: var(--muted); font-size: 0.85rem; margin-top: 0.25rem; font-family: ui-monospace, Consolas, monospace; }
+.time-line { font-weight: 600; }

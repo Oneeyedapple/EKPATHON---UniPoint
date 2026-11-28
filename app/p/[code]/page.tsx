@@ -8,7 +8,7 @@ import { EmergencyElevator, EmergencyShort } from '@/components/Emergency';
 import { LiveRefresh } from '@/components/LiveRefresh';
 import { StillThere } from '@/components/StillThere';
 import { isElevatorLike, KIND_LABEL } from '@/lib/text';
-import { ago, dateTime } from '@/lib/time';
+import { ago, clock, dateTime } from '@/lib/time';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,6 +36,7 @@ export default async function PlacePage({ params }: Props) {
         ]}
       />
       <h1>{place.name}</h1>
+      {place.location_hint && <p className="time-line" style={{ margin: '0 0 0.25rem' }}>{place.location_hint}</p>}
       <p className="subtitle">
         {institution.short_name} · {building.name} · {place.floor} · {KIND_LABEL[place.kind]}
       </p>
@@ -46,7 +47,9 @@ export default async function PlacePage({ params }: Props) {
         <h2 id="status-title" className="sr-only">Κατάσταση</h2>
         <StatusBadge level={place.level} large />
         {place.level > 0 && place.last_report_at && (
-          <p className="meta">Τελευταία αναφορά: {ago(place.last_report_at)}</p>
+          <p className="meta">
+            Τελευταία αναφορά: {ago(place.last_report_at)} ({clock(place.last_report_at)})
+          </p>
         )}
         {place.level > 0 && place.notified_at && <p>Το ίδρυμα ενημερώθηκε.</p>}
         {place.level > 0 && place.works_votes > 0 && (

@@ -43,7 +43,7 @@ export function DetailsForm({ code, category }: { code: string; category: string
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || 'error');
       const r = data.held ? 'held' : data.duplicate ? 'dup' : 'ok';
-      router.push(`/p/${code}/report/done?r=${r}`);
+      router.push(`/p/${code}/report/done?r=${r}&t=${Date.now()}`);
     } catch {
       setBusy(false);
       setError(

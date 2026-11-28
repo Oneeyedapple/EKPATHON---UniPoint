@@ -30,6 +30,7 @@ export default async function QrPrint({ searchParams }: { searchParams: Promise<
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/qr/${p.code}`} alt={`QR για το σημείο ${p.name}`} width={260} height={260} />
             <p className="qr-title">{p.name}</p>
+            {p.location_hint && <p style={{ margin: 0, fontWeight: 600 }}>{p.location_hint}</p>}
             <p style={{ margin: 0 }}>{p.building.name} · {p.floor} · {KIND_LABEL[p.kind]}</p>
             <p style={{ margin: '0.5rem 0 0' }}>Σαρώστε με την κάμερα · UniPoint</p>
             <p className="qr-code">{p.code}</p>

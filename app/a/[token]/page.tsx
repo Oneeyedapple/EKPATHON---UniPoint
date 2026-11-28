@@ -53,7 +53,7 @@ export default async function ActionPage({
 
   const { data: inc } = await db()
     .from('incidents')
-    .select('id, category, opened_at, places(name, floor, buildings(name))')
+    .select('id, category, opened_at, places!incidents_place_id_fkey(name, floor, buildings(name))')
     .eq('id', tok.incident_id)
     .single();
   const place = inc?.places as unknown as { name: string; floor: string; buildings: { name: string } } | null;

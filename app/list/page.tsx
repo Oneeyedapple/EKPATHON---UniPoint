@@ -3,7 +3,7 @@ import { getAllPlacesFull, getInstitutions } from '@/lib/data';
 import { StatusBadge } from '@/components/StatusBadge';
 import { LiveRefresh } from '@/components/LiveRefresh';
 import { KIND_LABEL } from '@/lib/text';
-import { ago } from '@/lib/time';
+import { ago, clock } from '@/lib/time';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Λίστα' };
@@ -82,8 +82,11 @@ export default async function ListPage({ searchParams }: { searchParams: Promise
               <li key={p.id} className="card">
                 <Link href={`/p/${p.code}`} style={{ fontWeight: 700 }}>{p.name}</Link>
                 <p className="hint" style={{ margin: '0.15rem 0 0.4rem' }}>
+                  {p.location_hint ? `${p.location_hint} · ` : ''}
                   {KIND_LABEL[p.kind]} · {p.floor}
-                  {p.level > 0 && p.last_report_at ? ` · τελευταία αναφορά ${ago(p.last_report_at)}` : ''}
+                  {p.level > 0 && p.last_report_at
+                    ? ` · τελευταία αναφορά ${ago(p.last_report_at)} (${clock(p.last_report_at)})`
+                    : ''}
                 </p>
                 <StatusBadge level={p.level} />
                 {p.level > 0 && p.notified_at && <p className="hint" style={{ margin: '0.4rem 0 0' }}>Το ίδρυμα ενημερώθηκε.</p>}

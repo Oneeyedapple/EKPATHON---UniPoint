@@ -2,7 +2,7 @@ const TZ = 'Europe/Athens';
 
 export function clock(iso: string | null | undefined): string {
   if (!iso) return '';
-  return new Intl.DateTimeFormat('el-GR', { hour: '2-digit', minute: '2-digit', timeZone: TZ }).format(
+  return new Intl.DateTimeFormat('el-GR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: TZ }).format(
     new Date(iso),
   );
 }
@@ -14,6 +14,7 @@ export function dateTime(iso: string | null | undefined): string {
     month: 'long',
     hour: '2-digit',
     minute: '2-digit',
+    hourCycle: 'h23',
     timeZone: TZ,
   }).format(new Date(iso));
 }

@@ -13,6 +13,7 @@ export const metadata = { title: 'Email σύνοψης' };
 type Item = {
   code: string;
   name: string;
+  hint?: string | null;
   building: string;
   floor: string;
   category: string;
@@ -50,6 +51,7 @@ export default async function MailView({ params }: { params: Promise<{ id: strin
               <h2 id={`it-${it.incident_id}`} style={{ marginTop: 0, fontSize: '1.15rem' }}>
                 {it.name} · {it.building} · {it.floor}
               </h2>
+              {it.hint && <p style={{ fontWeight: 600 }}>{it.hint}</p>}
               <p>
                 <StatusBadge level={it.level} /> {' '}
                 {categoryLabel(it.category)} · {it.reports} {it.reports === 1 ? 'αναφορά' : 'αναφορές'} ·{' '}

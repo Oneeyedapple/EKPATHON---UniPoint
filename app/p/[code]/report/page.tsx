@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getPlaceFull } from '@/lib/data';
 import { CATEGORIES } from '@/lib/text';
 import { KindIcon } from '@/components/Icons';
+import { PlaceSummary } from '@/components/PlaceSummary';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Ποιο είναι το πρόβλημα; (βήμα 1 από 2)' };
@@ -14,8 +15,9 @@ export default async function ReportStep1({ params }: { params: Promise<{ code: 
 
   return (
     <main>
-      <p className="step">Βήμα 1 από 2 · {place.name}</p>
+      <p className="step">Βήμα 1 από 2</p>
       <h1 id="q">Ποιο είναι το πρόβλημα;</h1>
+      <PlaceSummary place={place} />
       <ul className="category-grid" aria-labelledby="q">
         {ordered.map((c) => (
           <li key={c.id}>

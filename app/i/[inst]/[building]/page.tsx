@@ -58,7 +58,10 @@ export default async function BuildingPage({ params }: Props) {
                     <span>
                       <span className="title">{pl.name}</span>
                       <br />
-                      <span className="sub">{KIND_LABEL[pl.kind]}</span>
+                      <span className="sub">
+                        {pl.location_hint ? `${pl.location_hint} · ` : ''}
+                        {KIND_LABEL[pl.kind]}
+                      </span>
                       <br />
                       <StatusBadge level={pl.level} />
                     </span>

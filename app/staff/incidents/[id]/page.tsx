@@ -45,6 +45,7 @@ export default async function IncidentPage({
       <StaffNav current="incidents" />
       <p><Link href="/staff">← Όλα τα συμβάντα</Link></p>
       <h1>{place?.name}</h1>
+      {place?.location_hint && <p style={{ fontWeight: 600, margin: '0 0 0.25rem' }}>{place.location_hint}</p>}
       <p className="subtitle">
         {b?.institutions.short_name} · {b?.name} · {place?.floor} · {categoryLabel(inc.category)}
       </p>

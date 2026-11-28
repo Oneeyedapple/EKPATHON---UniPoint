@@ -27,6 +27,7 @@ export type Place = {
   building_id: string;
   code: string;
   name: string;
+  location_hint?: string | null;
   floor: string;
   floor_order: number;
   kind: string;
@@ -42,8 +43,8 @@ export type Place = {
 
 export type PlaceFull = Place & { building: Building; institution: Institution };
 
-const PLACE_FIELDS =
-  'id, building_id, code, name, floor, floor_order, kind, lat, lng, qr_status, level, open_incident_id, last_report_at, notified_at, works_votes';
+// '*' ώστε νέες στήλες (π.χ. location_hint) να μη σπάνε τίποτα πριν τρέξει το SQL
+const PLACE_FIELDS = '*';
 
 export async function getInstitutions(): Promise<Institution[]> {
   const { data, error } = await db().from('institutions').select('*').order('short_name');
