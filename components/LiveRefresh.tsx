@@ -17,9 +17,15 @@ export function LiveRefresh({ placeId, names }: { placeId?: string; names?: Reco
   namesRef.current = names;
 
   useEffect(() => {
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!url || !key) return;
+    const raw = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+    if (!raw || !key) return;
+    let url: string;
+    try {
+      url = new URL(raw).origin;
+    } catch {
+      return;
+    }
     const supabase = createClient(url, key, { auth: { persistSession: false } });
     let timer: number | undefined;
     const channel = supabase
