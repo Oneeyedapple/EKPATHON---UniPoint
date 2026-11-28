@@ -1,0 +1,11 @@
+{
+  "name": "UniPoint",
+  "short_name": "UniPoint",
+  "description": "Αναφέρετε προβλήματα προσβασιμότητας στα πανεπιστήμια σε 3 πατήματα.",
+  "lang": "el",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1d4ed8",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

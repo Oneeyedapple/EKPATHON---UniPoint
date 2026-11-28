@@ -1,0 +1,438 @@
+/* UniPoint: θέματα και στυλ. Όλα τα χρώματα είναι μεταβλητές, ώστε το πάνελ
+   προσβασιμότητας να αλλάζει θέμα με ένα attribute στο <html>. */
+
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: url('/fonts/OpenDyslexic-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: url('/fonts/OpenDyslexic-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #ffffff;
+  --surface: #f3f4f6;
+  --text: #1f2937;
+  --muted: #4b5563;
+  --border: #6b7280;
+  --rule: #d1d5db;
+  --link: #1d4ed8;
+  --focus: #1d4ed8;
+  --primary: #1d4ed8;
+  --on-primary: #ffffff;
+  --green: #1e7b34;
+  --on-green: #ffffff;
+  --yellow: #facc15;
+  --on-yellow: #1f2937;
+  --yellow-border: #713f12;
+  --red: #b91c1c;
+  --on-red: #ffffff;
+  --danger-bg: #fef2f2;
+  --font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --radius: 10px;
+  --tabbar-h: 68px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):not([data-theme='contrast']) {
+    --bg: #111827;
+    --surface: #1f2937;
+    --text: #f9fafb;
+    --muted: #9ca3af;
+    --border: #9ca3af;
+    --rule: #374151;
+    --link: #60a5fa;
+    --focus: #60a5fa;
+    --primary: #60a5fa;
+    --on-primary: #111827;
+    --green: #4ade80;
+    --on-green: #111827;
+    --yellow: #facc15;
+    --on-yellow: #111827;
+    --yellow-border: #facc15;
+    --red: #f87171;
+    --on-red: #111827;
+    --danger-bg: #2a1215;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #111827;
+  --surface: #1f2937;
+  --text: #f9fafb;
+  --muted: #9ca3af;
+  --border: #9ca3af;
+  --rule: #374151;
+  --link: #60a5fa;
+  --focus: #60a5fa;
+  --primary: #60a5fa;
+  --on-primary: #111827;
+  --green: #4ade80;
+  --on-green: #111827;
+  --yellow: #facc15;
+  --on-yellow: #111827;
+  --yellow-border: #facc15;
+  --red: #f87171;
+  --on-red: #111827;
+  --danger-bg: #2a1215;
+  color-scheme: dark;
+}
+
+:root[data-theme='contrast'] {
+  --bg: #000000;
+  --surface: #000000;
+  --text: #ffffff;
+  --muted: #ffffff;
+  --border: #ffffff;
+  --rule: #ffffff;
+  --link: #ffff00;
+  --focus: #ffff00;
+  --primary: #ffff00;
+  --on-primary: #000000;
+  --green: #00ff66;
+  --on-green: #000000;
+  --yellow: #ffff00;
+  --on-yellow: #000000;
+  --yellow-border: #ffffff;
+  --red: #ff6b6b;
+  --on-red: #000000;
+  --danger-bg: #000000;
+  color-scheme: dark;
+}
+
+:root[data-text='125'] { font-size: 125%; }
+:root[data-text='150'] { font-size: 150%; }
+:root[data-text='200'] { font-size: 200%; }
+
+:root[data-font='dyslexic'] { --font: 'OpenDyslexic', 'Inter Variable', system-ui, sans-serif; }
+:root[data-font='system'] { --font: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+
+:root[data-spacing='on'] body {
+  letter-spacing: 0.12em;
+  word-spacing: 0.16em;
+  line-height: 1.8;
+}
+:root[data-spacing='on'] p { margin-bottom: 2em; }
+
+a { color: var(--link); text-underline-offset: 0.15em; }
+:root[data-underline='on'] a { text-decoration: underline !important; }
+
+:root[data-motion='reduce'] *,
+:root[data-motion='reduce'] *::before,
+:root[data-motion='reduce'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+}
+@media (min-width: 900px) {
+  body { padding-bottom: 0; }
+}
+
+h1, h2, h3 { line-height: 1.25; margin: 0 0 0.5em; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.35rem; margin-top: 1.5em; }
+h3 { font-size: 1.15rem; }
+p { margin: 0 0 1em; }
+h1:focus { outline: none; }
+h1:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem; top: -100px;
+  background: var(--primary); color: var(--on-primary);
+  padding: 0.75rem 1rem; border-radius: var(--radius);
+  z-index: 1000; font-weight: 600;
+}
+.skip-link:focus { top: 0.5rem; }
+
+/* ---------- Πάνω μπάρα και tabs ---------- */
+
+.topbar {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.5rem 1rem; border-bottom: 1px solid var(--rule);
+  background: var(--bg);
+}
+.brand {
+  font-weight: 800; font-size: 1.25rem; color: var(--text); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px;
+}
+.brand-mark {
+  display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem;
+  border-radius: 50%; background: var(--primary); color: var(--on-primary); font-size: 1rem;
+}
+.topbar .spacer { flex: 1; }
+
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  background: var(--bg); border-top: 1px solid var(--rule);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar ul {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(5, 1fr);
+}
+.tabbar a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: var(--tabbar-h); min-width: 44px; padding: 0.25rem;
+  color: var(--muted); text-decoration: none; font-size: 0.8rem; font-weight: 600; gap: 0.15rem;
+}
+.tabbar a[aria-current='page'] { color: var(--primary); box-shadow: inset 0 3px 0 var(--primary); }
+.tabbar svg { width: 1.5rem; height: 1.5rem; }
+@media (min-width: 900px) {
+  .tabbar { position: static; border-top: 0; border-bottom: 1px solid var(--rule); }
+  .tabbar ul { display: flex; max-width: 1100px; margin: 0 auto; padding: 0 1rem; gap: 0.25rem; }
+  .tabbar a { flex-direction: row; min-height: 48px; padding: 0 0.9rem; font-size: 0.95rem; gap: 0.4rem; }
+  .tabbar a[aria-current='page'] { box-shadow: inset 0 -3px 0 var(--primary); }
+  .tabbar svg { width: 1.2rem; height: 1.2rem; }
+}
+
+main { display: block; max-width: 760px; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
+main.wide { max-width: 1100px; }
+
+.demo-banner {
+  background: var(--surface); color: var(--text); text-align: center;
+  font-size: 0.9rem; padding: 0.4rem 1rem; border-bottom: 1px solid var(--rule);
+}
+
+footer.site-footer {
+  max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem 2rem;
+  color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--rule);
+}
+footer.site-footer ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+footer.site-footer a { color: var(--link); display: inline-block; min-height: 44px; line-height: 44px; }
+
+/* ---------- Κουμπιά ---------- */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 48px; padding: 0.6rem 1.1rem; border-radius: var(--radius);
+  border: 2px solid var(--primary); background: var(--bg); color: var(--primary);
+  font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; text-align: center;
+}
+.btn-primary { background: var(--primary); color: var(--on-primary); }
+.btn-block { display: flex; width: 100%; }
+.btn-lg { min-height: 56px; font-size: 1.15rem; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0; }
+.btn-stack { display: grid; gap: 0.75rem; margin: 1rem 0; }
+.btn-danger { border-color: var(--red); color: var(--red); }
+
+.link-button {
+  background: none; border: 0; padding: 0; font: inherit; color: var(--link);
+  text-decoration: underline; cursor: pointer; min-height: 44px;
+}
+
+/* ---------- Κατάσταση ---------- */
+
+.status {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.35rem 0.75rem 0.35rem 0.4rem; border-radius: 999px;
+  font-weight: 700; border: 2px solid transparent; line-height: 1.3;
+}
+.status-icon {
+  display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem;
+  font-size: 0.95rem; font-weight: 900; flex: none;
+}
+.status-0 { background: var(--green); color: var(--on-green); }
+.status-0 .status-icon { border-radius: 50%; border: 2px solid currentColor; }
+.status-1 { background: var(--yellow); color: var(--on-yellow); border-color: var(--yellow-border); }
+.status-1 .status-icon { clip-path: polygon(50% 0, 100% 100%, 0 100%); background: var(--on-yellow); color: var(--yellow); padding-top: 0.35rem; font-size: 0.8rem; }
+.status-2 { background: var(--red); color: var(--on-red); }
+.status-2 .status-icon { border-radius: 50%; border: 2px solid currentColor; }
+.status-lg { font-size: 1.2rem; padding: 0.5rem 1rem 0.5rem 0.5rem; }
+
+.status-card {
+  border: 2px solid var(--rule); border-radius: var(--radius);
+  padding: 1rem; margin: 1rem 0; background: var(--surface);
+}
+.status-card p { margin: 0.5rem 0 0; }
+.status-card .meta { color: var(--muted); }
+
+/* ---------- Κάρτες και λίστες ---------- */
+
+.card {
+  border: 1px solid var(--rule); border-radius: var(--radius); padding: 1rem; margin: 0.75rem 0;
+  background: var(--bg);
+}
+.card-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 0.9rem 1rem;
+  color: var(--text); text-decoration: none; min-height: 56px; margin: 0.6rem 0;
+}
+.card-link .title { font-weight: 700; color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; }
+.card-link .sub { color: var(--muted); font-size: 0.95rem; }
+.plain-list { list-style: none; padding: 0; margin: 0; }
+
+.breadcrumbs ol { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; font-size: 0.95rem; }
+.breadcrumbs li + li::before { content: '›'; margin-right: 0.5rem; color: var(--muted); }
+.breadcrumbs a { display: inline-block; min-height: 44px; line-height: 44px; }
+
+.subtitle { color: var(--muted); margin-top: -0.25rem; }
+
+.emergency {
+  border: 2px solid var(--red); background: var(--danger-bg);
+  border-radius: var(--radius); padding: 0.9rem 1rem; margin: 1rem 0;
+}
+.emergency p { margin: 0 0 0.5rem; }
+.emergency .btn { border-color: var(--red); color: var(--text); }
+
+.notice {
+  border-left: 4px solid var(--primary); background: var(--surface);
+  padding: 0.75rem 1rem; margin: 1rem 0; border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+/* ---------- Φόρμες ---------- */
+
+fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
+legend { font-weight: 700; margin-bottom: 0.5rem; font-size: 1.1rem; }
+label { font-weight: 600; }
+.check { display: flex; align-items: center; gap: 0.75rem; min-height: 44px; font-weight: 500; }
+.check input { width: 1.4rem; height: 1.4rem; accent-color: var(--primary); flex: none; }
+textarea, input[type='text'], input[type='password'], input[type='search'], select {
+  width: 100%; font: inherit; color: var(--text); background: var(--bg);
+  border: 2px solid var(--border); border-radius: var(--radius); padding: 0.65rem 0.75rem; min-height: 48px;
+}
+textarea { min-height: 7rem; resize: vertical; }
+.hint { color: var(--muted); font-size: 0.95rem; margin: 0.25rem 0 0.5rem; }
+.error-text { color: var(--red); font-weight: 700; }
+.field { margin: 1rem 0; }
+
+.category-grid { display: grid; gap: 0.75rem; grid-template-columns: 1fr; list-style: none; padding: 0; margin: 1rem 0; }
+@media (min-width: 560px) { .category-grid { grid-template-columns: 1fr 1fr; } }
+.category-btn {
+  display: flex; align-items: flex-start; gap: 0.75rem; width: 100%; text-align: left;
+  min-height: 72px; padding: 0.85rem 1rem; border-radius: var(--radius);
+  border: 2px solid var(--border); background: var(--bg); color: var(--text);
+  font: inherit; text-decoration: none;
+}
+.category-btn .name { display: block; font-weight: 700; color: var(--link); }
+.category-btn .hint { margin: 0.15rem 0 0; }
+.category-btn.suggested { border-color: var(--primary); border-width: 3px; }
+.category-btn svg { width: 2rem; height: 2rem; flex: none; color: var(--primary); }
+
+.step { color: var(--muted); font-weight: 600; margin-bottom: 0.25rem; }
+
+/* ---------- Πίνακες ---------- */
+
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 1rem; }
+th, td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 700; }
+th button {
+  font: inherit; font-weight: 700; color: var(--link); background: none; border: 0;
+  padding: 0.25rem 0; cursor: pointer; text-align: left; min-height: 44px; text-decoration: underline;
+}
+
+/* ---------- Χάρτης ---------- */
+
+.map-box { height: 60vh; min-height: 360px; border: 1px solid var(--rule); border-radius: var(--radius); }
+:root[data-listonly='on'] .map-only { display: none; }
+.listonly-note { display: none; }
+:root[data-listonly='on'] .listonly-note { display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; list-style: none; padding: 0; margin: 0.75rem 0; }
+.pin {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  font-weight: 900; font-size: 16px; border: 3px solid #ffffff; box-shadow: 0 0 0 2px #1f2937;
+}
+.pin-0 { background: var(--green); color: var(--on-green); }
+.pin-1 { background: var(--yellow); color: var(--on-yellow); border-radius: 6px; }
+.pin-2 { background: var(--red); color: var(--on-red); }
+.leaflet-container { font: inherit; }
+.leaflet-marker-icon:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- Πάνελ προσβασιμότητας ---------- */
+
+.a11y-dialog {
+  border: 2px solid var(--border); border-radius: var(--radius);
+  padding: 0; width: min(560px, calc(100vw - 1rem)); max-height: calc(100vh - 1rem);
+  background: var(--bg); color: var(--text);
+}
+.a11y-dialog::backdrop { background: rgb(0 0 0 / 0.5); }
+.a11y-dialog .head {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1rem; border-bottom: 1px solid var(--rule); position: sticky; top: 0; background: var(--bg);
+}
+.a11y-dialog .head h2 { margin: 0; }
+.a11y-dialog .body { padding: 0 1rem 1rem; }
+.a11y-dialog fieldset { margin-top: 1rem; }
+.segmented { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.segmented label {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.4rem 0.8rem;
+  border: 2px solid var(--border); border-radius: var(--radius); font-weight: 600; cursor: pointer;
+}
+.segmented input { width: 1.2rem; height: 1.2rem; accent-color: var(--primary); }
+.segmented label:has(input:checked) { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+
+/* ---------- Email επίδειξης ---------- */
+
+.mail { border: 1px solid var(--rule); border-radius: var(--radius); }
+.mail-head { padding: 1rem; border-bottom: 1px solid var(--rule); background: var(--surface); }
+.mail-head p { margin: 0.15rem 0; }
+.mail-body { padding: 1rem; }
+.mail-item { border-top: 1px solid var(--rule); padding: 1rem 0; }
+.mail-item:first-child { border-top: 0; }
+
+/* ---------- Εκτύπωση QR ---------- */
+
+.qr-sheet { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.qr-card {
+  border: 2px solid #000; border-radius: 12px; padding: 1.25rem; text-align: center;
+  background: #fff; color: #000; break-inside: avoid; page-break-inside: avoid;
+}
+.qr-card img { width: 100%; max-width: 260px; height: auto; }
+.qr-card .qr-title { font-size: 1.3rem; font-weight: 800; margin: 0.25rem 0; }
+.qr-card .qr-code { font-family: ui-monospace, Consolas, monospace; font-size: 1.1rem; font-weight: 700; letter-spacing: 0.05em; }
+.qr-card .qr-call { font-weight: 700; margin: 0.5rem 0 0; }
+
+@media print {
+  .no-print, .topbar, .tabbar, .site-footer, .demo-banner, .skip-link { display: none !important; }
+  body { padding: 0; background: #fff; color: #000; }
+  main, main.wide { max-width: none; padding: 0; }
+  .qr-sheet { grid-template-columns: 1fr 1fr; gap: 0; }
+  .qr-card { min-height: 48vh; margin: 0.5cm; display: flex; flex-direction: column; justify-content: center; }
+}
+
+@media (forced-colors: active) {
+  .status, .pin, .btn, .category-btn, .card-link { border: 2px solid CanvasText; forced-color-adjust: auto; }
+  .status-1 .status-icon { clip-path: none; }
+}
+
+.card-link svg { width: 1.75rem; height: 1.75rem; flex: none; color: var(--primary); }
+.topbar .btn svg { width: 1.3rem; height: 1.3rem; }
