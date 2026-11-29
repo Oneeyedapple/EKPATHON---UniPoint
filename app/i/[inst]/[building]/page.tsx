@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getBuilding, getInstitution, getPlaces } from '@/lib/data';
+import { getBuilding, getInstitution, getPlaces, isPubliclyListed } from '@/lib/data';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { StatusBadge } from '@/components/StatusBadge';
 import { KindIcon } from '@/components/Icons';
@@ -25,7 +25,7 @@ export default async function BuildingPage({ params }: Props) {
   if (!inst) notFound();
   const building = await getBuilding(inst.id, p.building);
   if (!building) notFound();
-  const places = await getPlaces(building.id);
+  const places = (await getPlaces(building.id)).filter(isPubliclyListed);
 
   const floors = new Map<string, typeof places>();
   for (const pl of places) {

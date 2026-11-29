@@ -43,6 +43,21 @@ export type Place = {
 
 export type PlaceFull = Place & { building: Building; institution: Institution };
 
+// Διατηρούμε τα παλιά QR και το ιστορικό τους εκτός του δημόσιου καταλόγου.
+const LEGACY_DI_CODES = new Set([
+  'EKPA-DI-ELV-A',
+  'EKPA-DI-ELV-B',
+  'EKPA-DI-RMP-1',
+  'EKPA-DI-WC-0',
+  'EKPA-DI-WC-1',
+  'EKPA-DI-RM-A1',
+  'EKPA-DI-LFT-1',
+]);
+
+export function isPubliclyListed(place: Place): boolean {
+  return !LEGACY_DI_CODES.has(place.code);
+}
+
 // '*' ώστε νέες στήλες (π.χ. location_hint) να μη σπάνε τίποτα πριν τρέξει το SQL
 const PLACE_FIELDS = '*';
 

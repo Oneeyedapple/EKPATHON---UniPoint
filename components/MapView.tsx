@@ -21,7 +21,7 @@ function esc(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
-export function MapView({ points }: { points: MapPoint[] }) {
+export function MapView({ points, maxFitZoom }: { points: MapPoint[]; maxFitZoom: number }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import('leaflet').Map | null>(null);
   const layerRef = useRef<import('leaflet').LayerGroup | null>(null);
@@ -78,7 +78,7 @@ export function MapView({ points }: { points: MapPoint[] }) {
         fittedRef.current = true;
         if (points.length > 0) {
           const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number]));
-          map.fitBounds(bounds, { padding: [40, 40], maxZoom: 17 });
+          map.fitBounds(bounds, { padding: [40, 40], maxZoom: maxFitZoom });
         } else {
           map.setView([37.98, 23.75], 13);
         }
@@ -87,7 +87,7 @@ export function MapView({ points }: { points: MapPoint[] }) {
     return () => {
       cancelled = true;
     };
-  }, [points]);
+  }, [points, maxFitZoom]);
 
   useEffect(
     () => () => {

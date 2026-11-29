@@ -63,6 +63,8 @@ export default async function PlacePage({ params }: Props) {
         <p className="notice">
           Το {institution.short_name} αποχώρησε από το UniPoint στις {dateTime(institution.withdrawn_at)}.
         </p>
+      ) : place.code === 'EKPA-DI-AMPH' ? (
+        <StillThere code={place.code} roomHasProblem={place.level > 0} />
       ) : place.level === 0 ? (
         <div className="btn-stack">
           <Link className="btn btn-primary btn-lg btn-block" href={`/p/${place.code}/report`}>

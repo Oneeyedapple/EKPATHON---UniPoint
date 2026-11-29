@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getBuildings, getInstitution, getPlaces } from '@/lib/data';
+import { getBuildings, getInstitution, getPlaces, isPubliclyListed } from '@/lib/data';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +19,7 @@ export default async function InstitutionPage({ params }: Props) {
   const buildings = await getBuildings(inst.id);
   const counts = await Promise.all(
     buildings.map(async (b) => {
-      const places = await getPlaces(b.id);
+      const places = (await getPlaces(b.id)).filter(isPubliclyListed);
       return { total: places.length, open: places.filter((p) => p.level > 0).length };
     }),
   );

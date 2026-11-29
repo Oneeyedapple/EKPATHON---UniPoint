@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getAllPlacesFull } from '@/lib/data';
+import { getAllPlacesFull, isPubliclyListed } from '@/lib/data';
 import { MapView, type MapPoint } from '@/components/MapView';
 import { LiveRefresh } from '@/components/LiveRefresh';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -7,8 +7,12 @@ import { StatusBadge } from '@/components/StatusBadge';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Χάρτης' };
 
-export default async function MapPage() {
-  const places = await getAllPlacesFull();
+export default async function MapPage({ searchParams }: { searchParams: Promise<{ scope?: string }> }) {
+  const allPlaces = (await getAllPlacesFull()).filter(isPubliclyListed);
+  const showCampus = process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && (await searchParams).scope !== 'all';
+  const places = showCampus
+    ? allPlaces.filter((p) => p.institution.slug === 'ekpa' && p.building.slug === 'di')
+    : allPlaces;
   const points: MapPoint[] = places.map((p) => ({
     id: p.id,
     code: p.code,
@@ -25,9 +29,17 @@ export default async function MapPage() {
     <main className="wide">
       <LiveRefresh names={Object.fromEntries(places.map((p) => [p.id, p.name]))} />
       <h1>Χάρτης</h1>
+      {process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && (
+        <p>
+          {showCampus ? 'Τμήμα Πληροφορικής και Τηλεπικοινωνιών ΕΚΠΑ · ' : 'Όλα τα ιδρύματα · '}
+          <Link href={showCampus ? '/map?scope=all' : '/map'}>
+            {showCampus ? 'Προβολή όλων των ιδρυμάτων' : 'Εστίαση στο Τμήμα Πληροφορικής'}
+          </Link>
+        </p>
+      )}
       <p>
         {open === 0 ? 'Κανένα αναφερόμενο πρόβλημα αυτή τη στιγμή.' : `${open} σημεία με αναφερόμενο πρόβλημα.`}{' '}
-        <Link href="/list">Δείτε τα ίδια ως λίστα</Link>.
+        <Link href={showCampus ? '/list?inst=ekpa&building=di&show=all' : '/list?show=all'}>Δείτε τα ίδια ως λίστα</Link>.
       </p>
       <ul className="legend" aria-label="Υπόμνημα">
         <li><StatusBadge level={0} /></li>
@@ -38,7 +50,7 @@ export default async function MapPage() {
         Έχετε επιλέξει «Μόνο λίστα». <Link href="/list">Άνοιγμα της Λίστας</Link>.
       </p>
       <div className="map-only">
-        <MapView points={points} />
+        <MapView key={showCampus ? 'campus' : 'all'} points={points} maxFitZoom={showCampus ? 19 : 17} />
         <p className="hint">Με το πληκτρολόγιο: Tab για να περάσετε από τα σημεία, Enter για λεπτομέρειες, + και − για ζουμ.</p>
       </div>
     </main>

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getAllPlacesFull, getInstitutions } from '@/lib/data';
+import { getAllPlacesFull, getInstitutions, isPubliclyListed } from '@/lib/data';
 import { StatusBadge } from '@/components/StatusBadge';
 import { LiveRefresh } from '@/components/LiveRefresh';
 import { KIND_LABEL } from '@/lib/text';
@@ -8,7 +8,7 @@ import { ago, clock } from '@/lib/time';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Λίστα' };
 
-type SP = { q?: string; inst?: string; show?: string };
+type SP = { q?: string; inst?: string; building?: string; show?: string };
 
 function norm(s: string) {
   return s.toLocaleLowerCase('el-GR').normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -20,8 +20,9 @@ export default async function ListPage({ searchParams }: { searchParams: Promise
   const show = q ? 'all' : (sp.show ?? 'problems');
   const [places, institutions] = await Promise.all([getAllPlacesFull(), getInstitutions()]);
 
-  let list = places;
+  let list = places.filter(isPubliclyListed);
   if (sp.inst) list = list.filter((p) => p.institution.slug === sp.inst);
+  if (sp.building) list = list.filter((p) => p.building.slug === sp.building);
   if (show !== 'all') list = list.filter((p) => p.level > 0);
   if (q) {
     const nq = norm(q);
@@ -43,6 +44,7 @@ export default async function ListPage({ searchParams }: { searchParams: Promise
       <LiveRefresh names={Object.fromEntries(places.map((p) => [p.id, p.name]))} />
       <h1>Λίστα</h1>
       <form method="get" action="/list" className="card" aria-label="Φίλτρα">
+        {sp.building && <input type="hidden" name="building" value={sp.building} />}
         <div className="field" style={{ marginTop: 0 }}>
           <label htmlFor="q">Αναζήτηση</label>
           <input id="q" name="q" type="search" defaultValue={q} autoComplete="off" />
