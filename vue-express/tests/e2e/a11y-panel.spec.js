@@ -19,10 +19,10 @@ test('Alt+A ανοίγει και κλείνει το πάνελ', async ({ page
   await expect(page.getByRole('dialog')).toBeHidden();
 });
 
-test('προφίλ ΔΕΠΥ: μάσκα ανάγνωσης, παύση κινήσεων, χαμηλός κορεσμός', async ({ page }) => {
+test('προφίλ «Συγκέντρωση στο κείμενο»: μάσκα ανάγνωσης, παύση κινήσεων, χαμηλός κορεσμός', async ({ page }) => {
   await page.goto('/');
   const dialog = await openPanel(page);
-  await dialog.getByLabel(/ΔΕΠΥ/).check();
+  await dialog.getByRole('radio', { name: /^Συγκέντρωση στο κείμενο/ }).check();
   await expect(html(page)).toHaveAttribute('data-motion', 'reduce');
   await expect(html(page)).toHaveAttribute('data-a11y-saturation', 'low');
   await expect(html(page)).toHaveAttribute('data-a11y-filter', 'on');
@@ -30,6 +30,28 @@ test('προφίλ ΔΕΠΥ: μάσκα ανάγνωσης, παύση κινή�
   await expect(page.getByTestId('reading-mask')).toBeAttached();
   await page.reload();
   await expect(html(page)).toHaveAttribute('data-a11y-saturation', 'low'); // μένει μετά την ανανέωση
+});
+
+// Τα προφίλ λένε τι κάνουν, όχι ποια πάθηση έχει ο χρήστης (όπως το UserWay).
+test('τα προφίλ ονομάζονται με χαρακτηριστικά, όχι με πάθηση (el + en)', async ({ page }) => {
+  const banned = /τυφλ|δυσλεξ|ΔΕΠΥ|επιληψ|αχρωματ|όραση|κινητικ|γνωστικ|μαθησιακ|blind|dyslex|ADHD|seizure|epilep|impair|vision|cognitive|learning/i;
+  await page.goto('/');
+  let d = await openPanel(page);
+  const el = await d.getByRole('group', { name: /^Προφίλ/ }).getByRole('radio').evaluateAll((rs) => rs.map((r) => r.labels[0].innerText));
+  expect(el).toHaveLength(9);
+  for (const name of el) expect(name).not.toMatch(banned);
+  expect(el.map((n) => n.split('\n')[0])).toEqual([
+    'Κανένα', 'Εύκολη πλοήγηση', 'Ανάγνωση φωναχτά', 'Ζωηρά χρώματα', 'Εύκολο διάβασμα',
+    'Μεγάλο κείμενο και αντίθεση', 'Καθοδηγούμενο διάβασμα', 'Χωρίς κινήσεις, απαλά χρώματα', 'Συγκέντρωση στο κείμενο',
+  ]);
+  await page.goto('/en');
+  await page.getByRole('button', { name: 'Accessibility' }).click();
+  d = page.getByRole('dialog', { name: 'Accessibility settings' });
+  const en = await d.getByRole('group', { name: /^Profiles/ }).getByRole('radio').evaluateAll((rs) => rs.map((r) => r.labels[0].innerText));
+  expect(en).toHaveLength(9);
+  for (const name of en) expect(name).not.toMatch(banned);
+  await d.getByRole('radio', { name: /^Read aloud/ }).check();
+  await expect(html(page)).toHaveAttribute('data-a11y-list-only', 'on');
 });
 
 test('κάθε ρύθμιση εφαρμόζεται αμέσως', async ({ page }) => {
@@ -52,7 +74,7 @@ test('κάθε ρύθμιση εφαρμόζεται αμέσως', async ({ pag
   for (const [label, attr] of [
     ['Έξυπνη αντίθεση (όλα τα κείμενα στη μέγιστη αντίθεση)', 'data-a11y-smart-contrast'],
     ['Επισήμανση συνδέσμων', 'data-a11y-links'],
-    ['Γραμματοσειρά φιλική σε δυσλεξία', 'data-a11y-dyslexia'],
+    ['Ευανάγνωστη γραμματοσειρά', 'data-a11y-dyslexia'],
     [/Έντονη ένδειξη εστίασης/, 'data-a11y-focus'],
     [/Απόκρυψη εικόνων/, 'data-a11y-hide-images'],
     [/Μόνο λίστα/, 'data-a11y-list-only'],

@@ -614,35 +614,35 @@
         "help": "Your device's defaults."
       },
       "motor": {
-        "label": "Motor impaired",
+        "label": "Easy navigation",
         "help": "Stop animations, tooltips, strong focus, big cursor."
       },
       "blind": {
-        "label": "Blind users",
+        "label": "Read aloud",
         "help": "Read on focus, list only, stop animations."
       },
       "colorblind": {
-        "label": "Colour blind",
+        "label": "Vivid colours",
         "help": "High saturation and smart contrast."
       },
       "dyslexia": {
-        "label": "Dyslexia",
-        "help": "Dyslexia-friendly font, stop animations."
+        "label": "Easy reading",
+        "help": "Readable font, stop animations."
       },
       "lowvision": {
-        "label": "Low vision",
+        "label": "Large text and contrast",
         "help": "150% text, smart contrast, big cursor, highlighted links."
       },
       "cognitive": {
-        "label": "Cognitive and learning",
+        "label": "Guided reading",
         "help": "Smart contrast, bigger text, reading guide, tooltips."
       },
       "seizure": {
-        "label": "Seizure safe",
+        "label": "No motion, soft colours",
         "help": "Stop animations and low saturation."
       },
       "adhd": {
-        "label": "ADHD",
+        "label": "Focus on the text",
         "help": "Reading mask, stop animations, low saturation."
       }
     },
@@ -703,7 +703,7 @@
     "switches": {
       "smartContrast": "Smart contrast (all text at maximum contrast)",
       "links": "Highlight links",
-      "dyslexia": "Dyslexia-friendly font",
+      "dyslexia": "Readable font",
       "readingGuide": "Reading guide (a bar that follows the cursor)",
       "readingMask": "Reading mask (dims the rest of the page)",
       "tooltips": "Tooltips (show the name of every button and image)",
@@ -775,7 +775,7 @@
       {
         "h": "Built-in settings",
         "p": [
-          "Profiles by need, read aloud, themes and contrast, saturation, text size and spacing, dyslexia font, link highlighting, big cursor, reading guide and mask, strong focus, stop animations, hide images. We use no third-party overlay or script."
+          "Ready-made setting profiles, read aloud, themes and contrast, saturation, text size and spacing, readable font, link highlighting, big cursor, reading guide and mask, strong focus, stop animations, hide images. We use no third-party overlay or script."
         ]
       },
       {
