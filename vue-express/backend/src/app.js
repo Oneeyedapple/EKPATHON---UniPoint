@@ -17,6 +17,7 @@ import staffPanelRoutes from './routes/staff/panel.js';
 import opsRoutes from './routes/ops.js';
 import jobRoutes from './routes/jobs.js';
 import followRoutes, { followOneClick } from './routes/follows.js';
+import { cspFor } from './services/csp.js';
 
 export function createApp() {
   const app = express();
@@ -65,6 +66,12 @@ export function createApp() {
   // Προαιρετικά: το backend σερβίρει και το build του frontend (ένα container, π.χ. Render/Fly).
   const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../frontend/dist');
   if (process.env.SERVE_FRONTEND === 'true' && fs.existsSync(dist)) {
+    // Ίδια CSP με το nginx.conf (services/csp.js), υπολογισμένη από το index.html του build.
+    const csp = cspFor(fs.readFileSync(path.join(dist, 'index.html'), 'utf8'));
+    app.use((req, res, next) => {
+      if (!req.path.startsWith('/api/')) res.set('Content-Security-Policy', csp);
+      next();
+    });
     app.use(express.static(dist, { index: false, maxAge: '1h' }));
     app.get(/^\/(?!api\/|health).*/, (req, res) => res.sendFile(path.join(dist, 'index.html')));
   }

@@ -19,7 +19,10 @@ const envPort = (() => {
 })();
 
 const spawnOne = ([name, args, color]) => {
-  const p = spawn(npm, args, { stdio: ['inherit', 'pipe', 'pipe'], shell: isWin });
+  // Windows: μία γραμμή εντολής μέσω shell (χωρίς ξεχωριστά args), ώστε να μη βγαίνει το DEP0190 του Node 24.
+  const p = isWin
+    ? spawn(`${npm} ${args.join(' ')}`, { stdio: ['inherit', 'pipe', 'pipe'], shell: true })
+    : spawn(npm, args, { stdio: ['inherit', 'pipe', 'pipe'] });
   const prefix = `${color}[${name}]\x1b[0m `;
   const pipe = (stream, out) =>
     stream.on('data', (buf) => {

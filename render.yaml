@@ -1,0 +1,40 @@
+# Render Blueprint: η νέα έκδοση (vue-express) δημόσια, με δική της βάση PostgreSQL.
+# Βάλτε αυτό το αρχείο στη ΡΙΖΑ του repo (δίπλα στον φάκελο vue-express) και στο Render:
+#   New → Blueprint → επιλέξτε το repo → Apply. Δεν αγγίζει τη Vercel ούτε το Supabase της παλιάς έκδοσης.
+services:
+  - type: web
+    name: unipoint
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./vue-express/Dockerfile
+    dockerContext: ./vue-express
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - vue-express/**
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: unipoint-db
+          property: connectionString
+      - key: TOKEN_HMAC_SECRET
+        generateValue: true
+      - key: JOB_SECRET
+        generateValue: true
+      - key: DEMO_MODE
+        value: 'true'
+      - key: SEED_IF_EMPTY
+        value: 'true'
+      # Ο κωδικός και το μυστικό 6ψήφιου κωδικού των λογαριασμών επίδειξης: τα συμπληρώνετε στο Render.
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: DEMO_TOTP_SECRET
+        sync: false
+
+databases:
+  - name: unipoint-db
+    plan: free
+    region: frankfurt
+    databaseName: unipoint
+    user: unipoint

@@ -18,7 +18,8 @@ export const config = {
   port: int(process.env.PORT, 3000),
   databaseUrl: process.env.DATABASE_URL || 'postgres://unipoint:unipoint@localhost:5432/unipoint',
   // Η διεύθυνση που ανοίγει ο χρήστης (για τα QR και τους συνδέσμους των email).
-  publicUrl: (process.env.PUBLIC_URL || 'http://localhost:5173').replace(/\/$/, ''),
+  // Στο Render, χωρίς PUBLIC_URL, η δημόσια διεύθυνση της υπηρεσίας (RENDER_EXTERNAL_URL).
+  publicUrl: (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173').replace(/\/$/, ''),
   tokenSecret: process.env.TOKEN_HMAC_SECRET || (isProd ? '' : 'dev-only-change-me'),
   jobSecret: process.env.JOB_SECRET || '',
   demoMode: bool(process.env.DEMO_MODE, !isProd),
@@ -36,6 +37,8 @@ export const config = {
   turnstileSecret: process.env.TURNSTILE_SECRET_KEY || '',
   schedulerEnabled: bool(process.env.SCHEDULER_ENABLED, true),
   migrateOnStart: bool(process.env.MIGRATE_ON_START, false),
+  // Δεδομένα επίδειξης στην εκκίνηση, ΜΟΝΟ αν η βάση είναι άδεια (π.χ. πρώτο deploy στο Render).
+  seedIfEmpty: bool(process.env.SEED_IF_EMPTY, false),
   trustProxy: process.env.TRUST_PROXY || (isProd ? '1' : 'loopback'),
   cookieSecure: bool(process.env.COOKIE_SECURE, isProd),
   sessionHours: int(process.env.SESSION_HOURS, 12),

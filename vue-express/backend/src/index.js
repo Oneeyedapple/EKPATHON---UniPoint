@@ -4,6 +4,7 @@ import { createApp } from './app.js';
 import { startRealtime, stopRealtime } from './services/realtime.js';
 import { startScheduler, stopScheduler } from './jobs/scheduler.js';
 import { migrate } from './scripts/migrate.js';
+import { seedDemo } from './scripts/seed.js';
 
 if (config.migrateOnStart) {
   try {
@@ -11,6 +12,19 @@ if (config.migrateOnStart) {
   } catch (err) {
     console.error('[migrate]', err.message);
     process.exit(1);
+  }
+}
+
+// Πρώτο deploy: άδεια βάση → δεδομένα επίδειξης. Ποτέ πάνω σε υπάρχοντα δεδομένα.
+if (config.seedIfEmpty && config.demoMode) {
+  try {
+    const { rows } = await pool.query('SELECT count(*)::int AS n FROM places');
+    if (rows[0].n === 0) {
+      await seedDemo({ quiet: true });
+      console.log('[seed] Η βάση ήταν άδεια: φορτώθηκαν τα δεδομένα επίδειξης.');
+    }
+  } catch (err) {
+    console.error('[seed]', err.message);
   }
 }
 

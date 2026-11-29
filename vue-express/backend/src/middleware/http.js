@@ -51,7 +51,7 @@ export const cookieOpts = (maxAgeMs) => ({
 });
 
 // ---------- Ασφάλεια ----------
-// Κεφαλίδες ασφαλείας χωρίς helmet. Το CSP του frontend ορίζεται στο nginx.conf.
+// Κεφαλίδες ασφαλείας χωρίς helmet. Το CSP του frontend: services/csp.js (nginx.conf ή SERVE_FRONTEND).
 export function securityHeaders(req, res, next) {
   res.set({
     'X-Content-Type-Options': 'nosniff',

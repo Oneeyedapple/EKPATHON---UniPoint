@@ -20,6 +20,7 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
-    sourcemap: true,
+    // Χωρίς source maps στην παραγωγή: ο πηγαίος κώδικας δεν δημοσιεύεται μαζί με τη σελίδα.
+    sourcemap: false,
   },
 });

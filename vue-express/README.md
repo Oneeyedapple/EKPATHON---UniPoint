@@ -1,6 +1,5 @@
 # UniPoint
 
-# Redeployment for vercel update#
 Αναφορές προβλημάτων προσβασιμότητας στα πανεπιστήμια: σκανάρεις το QR δίπλα στον ανελκυστήρα,
 αναφέρεις σε 3 πατήματα χωρίς λογαριασμό, το pin αλλάζει ζωντανά στον χάρτη, και η ΤΥΠΑ παίρνει
 σύνοψη με email κάθε 15 λεπτά και απαντά με ένα κουμπί.
@@ -42,6 +41,21 @@ npm run dev        # backend (3000) + frontend (5173)
 npm run setup:full   # όπως το setup + backend και frontend (nginx) σε containers → http://localhost:8080
 npm run down         # σταματά τα containers της εφαρμογής
 ```
+
+## Δημόσια έκδοση (Render, δωρεάν)
+
+Ένα container (το Express σερβίρει και το frontend) και μια βάση PostgreSQL, από το `render.yaml` στη ρίζα του repo.
+Δεν αγγίζει τη Vercel ούτε το Supabase της παλιάς έκδοσης (Next.js).
+
+1. render.com → **Sign in with GitHub**.
+2. **New → Blueprint** → επιλέξτε το repo → **Apply**.
+3. Όταν ζητηθούν, συμπληρώστε `DEMO_PASSWORD` και `DEMO_TOTP_SECRET` (τις ίδιες τιμές με το δικό σας `.env`,
+   για να δουλεύει η ίδια εφαρμογή 6ψήφιου κωδικού).
+4. Στο πρώτο deploy γίνονται μόνα τους τα migrations και φορτώνονται τα δεδομένα επίδειξης (μόνο σε άδεια βάση).
+   Η διεύθυνση είναι `https://unipoint-xxxx.onrender.com` (τη δείχνει το Render).
+
+Στο δωρεάν πλάνο η υπηρεσία «κοιμάται» μετά από αδράνεια και το πρώτο άνοιγμα αργεί λίγο:
+ανοίξτε τη σελίδα λίγα λεπτά πριν από την παρουσίαση. Χωρίς SMTP, τα email φαίνονται στο `/ops/inbox`.
 
 ## Προσβασιμότητα: ενσωματωμένο πάνελ (Alt + A)
 
