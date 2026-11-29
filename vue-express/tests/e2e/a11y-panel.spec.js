@@ -56,6 +56,7 @@ test('κάθε ρύθμιση εφαρμόζεται αμέσως', async ({ pag
     [/Έντονη ένδειξη εστίασης/, 'data-a11y-focus'],
     [/Απόκρυψη εικόνων/, 'data-a11y-hide-images'],
     [/Μόνο λίστα/, 'data-a11y-list-only'],
+    [/Tab σε όλο το κείμενο/, 'data-a11y-tab-all'],
   ]) {
     await d.getByLabel(label, { exact: typeof label === 'string' }).check();
     await expect(html(page)).toHaveAttribute(attr, 'on');

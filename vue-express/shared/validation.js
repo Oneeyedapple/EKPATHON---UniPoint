@@ -33,6 +33,8 @@ export const reportSchema = z
     hp: z.string().optional().default(''), // honeypot: άνθρωπος δεν το βλέπει, άρα μένει κενό
     turnstileToken: z.string().max(4096).optional(),
     skipChallenge: z.boolean().optional().default(false),
+    // «Ίδιο πρόβλημα;»: ο χρήστης απάντησε ότι ΔΕΝ είναι το ίδιο με αυτό που μόλις διορθώθηκε.
+    sameProblem: z.enum(['no']).optional(),
   })
   .refine((r) => r.kind !== 'new' || r.category, { message: 'errors.noCategory', path: ['category'] })
   // «Άλλο»: χωρίς έτοιμες επιλογές, άρα η περιγραφή είναι υποχρεωτική (όχι μόνο κενά).

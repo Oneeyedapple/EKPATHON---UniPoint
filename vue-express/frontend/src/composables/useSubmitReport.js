@@ -42,7 +42,8 @@ export function useSubmitReport(code) {
         return;
       } else {
         error.value = err;
-        announce(t(err.code, { n: payload.text?.length ?? 0 }), 'assertive');
+        // «Ίδιο πρόβλημα;»: η σελίδα δείχνει την ερώτηση και μεταφέρει εκεί την εστίαση (όχι σαν σφάλμα).
+        if (err.code !== 'errors.sameProblem') announce(t(err.code, { n: payload.text?.length ?? 0 }), 'assertive');
         sending.value = false;
         return;
       }

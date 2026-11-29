@@ -5,9 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#1D4ED8" />
     <meta name="description" content="Αναφέρετε προβλήματα προσβασιμότητας στα πανεπιστήμια σε 3 πατήματα, χωρίς λογαριασμό." />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.ico?v=4" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml" />
+    <link rel="icon" href="/icons/favicon-32.png?v=4" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/icons/icon-192.png?v=4" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=4" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/Commissioner-greek.woff2" as="font" type="font/woff2" crossorigin />
@@ -29,7 +31,7 @@
         if (s.underline) s.links = true;
         if (s.spacing && !s.lineHeight) s.lineHeight = 1;
         var defs = { smartContrast: false, textSpacing: 0, lineHeight: 0, align: 'auto', saturation: 'normal', links: false,
-          hideImages: false, dyslexia: false, cursor: 'normal', focus: false, listOnly: false };
+          hideImages: false, dyslexia: false, cursor: 'normal', focus: false, listOnly: false, tabAll: false };
         for (var k in defs) {
           var v = s[k];
           if (v !== undefined && v !== defs[k] && v !== false) {

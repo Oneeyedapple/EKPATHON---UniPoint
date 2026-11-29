@@ -1,7 +1,7 @@
 <script setup>
 // Η σημαντικότερη οθόνη: εδώ οδηγεί το QR και εδώ ξεκινά κάθε αναφορά.
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { get } from '@/api/client';
 import { t, pick, lp } from '@/i18n';
 import { useApi, usePageTitle } from '@/composables/core';
@@ -15,6 +15,7 @@ import StatusBadge from '@/components/status/StatusBadge.vue';
 import OfficialTag from '@/components/status/OfficialTag.vue';
 import AppIcon from '@/components/AppIcon.vue';
 import FollowPlace from '@/components/follow/FollowPlace.vue';
+import { getDraft, saveDraft } from '@/utils/reportDraft';
 
 const route = useRoute();
 const code = () => String(route.params.code).toUpperCase();
@@ -61,6 +62,14 @@ watch(() => route.params.code, () => {
 useLive('place', (d) => {
   if (d.place?.code === code()) api.load();
 });
+
+// «Άλλο πρόβλημα» μετά από πρόσφατη διόρθωση: νέα αναφορά, χωρίς να ξαναρωτηθεί «Ίδιο πρόβλημα;».
+const router = useRouter();
+function otherAfterFix() {
+  const c = p.value.code;
+  saveDraft(c, { ...getDraft(c), sameProblem: 'no' });
+  router.push(lp(`/p/${c}/report/category`));
+}
 </script>
 
 <template>
@@ -161,9 +170,10 @@ useLive('place', (d) => {
           <RouterLink v-else-if="!inc" class="btn btn-primary btn-block btn-big" :to="lp(`/p/${p.code}/report/category`)">
             {{ t('place.report') }}
           </RouterLink>
-          <RouterLink v-if="!inc && p.recentlyClosed" class="btn btn-block" :to="lp(`/p/${p.code}/report/category`)">
-            {{ t('place.report') }}
-          </RouterLink>
+          <!-- «Ίδιο πρόβλημα;» μετά από διόρθωση: δύο σαφείς επιλογές, «χάλασε ξανά» ή «άλλο πρόβλημα». -->
+          <button v-if="!inc && p.recentlyClosed" type="button" class="btn btn-block" @click="otherAfterFix">
+            {{ t('place.otherProblemAfterFix') }}
+          </button>
           <button v-if="!p.you.confirmedWorks" type="button" class="btn btn-block" :disabled="sending" @click="submit({ kind: 'works' })">
             {{ t('place.works') }}
           </button>

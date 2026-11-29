@@ -5,9 +5,7 @@ import { pool } from '../../backend/src/db.js';
 import { processFollowAlerts } from '../../backend/src/services/follows.js';
 import { seedDemo } from '../../backend/src/scripts/seed.js';
 
-test.afterAll(async () => {
-  await pool.end();
-});
+// Ο pool της βάσης είναι κοινός για όλα τα αρχεία του worker: ΔΕΝ τον κλείνουμε εδώ.
 
 const CODE = 'AUEB-MAIN-ELV-1'; // έχει ανοιχτό πρόβλημα στα δεδομένα επίδειξης
 

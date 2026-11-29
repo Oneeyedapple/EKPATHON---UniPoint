@@ -83,7 +83,7 @@ const opts = computed(() => ({
   rate: [0.75, 1, 1.25],
 }));
 const SWITCHES_VIEW = ['smartContrast', 'links', 'dyslexia'];
-const SWITCHES_NAV = ['readingGuide', 'readingMask', 'tooltips', 'focus', 'reduceMotion', 'hideImages', 'listOnly'];
+const SWITCHES_NAV = ['tabAll', 'readingGuide', 'readingMask', 'tooltips', 'focus', 'reduceMotion', 'hideImages', 'listOnly'];
 </script>
 
 <template>

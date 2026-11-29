@@ -45,7 +45,13 @@ export async function flush() {
     for (const item of await pending()) {
       const { __path, __at, ...body } = item;
       try {
-        await post(__path, body);
+        try {
+          await post(__path, body);
+        } catch (e) {
+          // Χωρίς χρήστη δεν μπορούμε να ρωτήσουμε «Ίδιο πρόβλημα;»: κρατάμε την αναφορά όπως τη διάλεξε (νέα).
+          if (e.code !== 'errors.sameProblem') throw e;
+          await post(__path, { ...body, sameProblem: 'no' });
+        }
         sent++;
         await tx('readwrite', (s) => s.delete(item.idempotencyKey));
       } catch (err) {

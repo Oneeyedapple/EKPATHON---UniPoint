@@ -202,6 +202,19 @@ export async function submitReport(input, ctx) {
       if (seen.rowCount) return { http: 200, body: { duplicate: true, incidentId: open.id } };
     }
 
+    // «Ίδιο πρόβλημα;» Νέα αναφορά λίγες μέρες αφού το ίδρυμα δήλωσε «Αποκαταστάθηκε» / «Δεν διαπιστώθηκε»:
+    // ρωτάμε πρώτα αν χάλασε ξανά το ίδιο. Αλλιώς θα άνοιγε δεύτερο συμβάν, το ιστορικό θα χανόταν
+    // και τα «Επανανοίγματα» του Δείκτη θα έδειχναν λιγότερα από τα πραγματικά.
+    if (input.kind === 'new' && !open && input.sameProblem !== 'no') {
+      const prev = await reopenable(client, place.id);
+      if (prev) {
+        return {
+          http: 409,
+          body: { error: 'errors.sameProblem', sameAs: { category: prev.category, status: prev.official_status, closedAt: prev.closed_at } },
+        };
+      }
+    }
+
     const allow = config.demoMode && (await isAllowlisted(client, ctx.deviceHash));
     const opensNew = input.kind !== 'works' && !open && !(input.kind === 'still_broken' && (await reopenable(client, place.id)));
 

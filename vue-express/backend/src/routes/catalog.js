@@ -150,7 +150,7 @@ r.get(
       place.incident
         ? { rows: [] }
         : pool.query(
-            `SELECT official_status, closed_at FROM incidents
+            `SELECT official_status, closed_at, category FROM incidents
              WHERE place_id = $1 AND closed_reason IN ('resolved','not_found')
                AND closed_at > now() - make_interval(days => $2)
              ORDER BY closed_at DESC LIMIT 1`,
@@ -165,7 +165,9 @@ r.get(
         reported: mine.rows.some((m) => m.kind !== 'works'),
         confirmedWorks: mine.rows.some((m) => m.kind === 'works'),
       },
-      recentlyClosed: recent.rows[0] ? { status: recent.rows[0].official_status, at: recent.rows[0].closed_at } : null,
+      recentlyClosed: recent.rows[0]
+        ? { status: recent.rows[0].official_status, at: recent.rows[0].closed_at, category: recent.rows[0].category }
+        : null,
     });
   }),
 );

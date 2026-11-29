@@ -1,7 +1,7 @@
 <script setup>
 // Βήμα 3 (προαιρετικό): γρήγορες επιλογές και κείμενο έως 500 χαρακτήρες.
 // Η υπόδειξη δένεται με το πεδίο (aria-describedby). Ο μετρητής ανακοινώνεται μόνο κοντά στο όριο.
-import { computed, ref, watch, onMounted } from 'vue';
+import { computed, nextTick, ref, watch, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { DETAIL_OPTIONS, TEXT_MAX, TEXT_WARN_AT, TEXT_REQUIRED_CATEGORIES } from '@unipoint/shared/constants';
 import { reportSchema, fieldErrors } from '@unipoint/shared/validation';
@@ -10,6 +10,7 @@ import { usePageTitle, announce } from '@/composables/core';
 import { usePlace } from '@/composables/usePlace';
 import { useSubmitReport } from '@/composables/useSubmitReport';
 import { getDraft, saveDraft } from '@/utils/reportDraft';
+import { ago } from '@/utils/format';
 import ErrorSummary from '@/components/report/ErrorSummary.vue';
 import StepProgress from '@/components/report/StepProgress.vue';
 
@@ -65,9 +66,37 @@ watch(left, (n) => {
   }
 });
 
+// «Ίδιο πρόβλημα;» στο τέλος: αν όσο γέμιζε τη φόρμα το ίδρυμα δήλωσε «Αποκαταστάθηκε» εδώ
+// (ή ήρθε κατευθείαν στη φόρμα), ο server ρωτά πρώτα. Η εστίαση πάει στην ερώτηση· τίποτα δεν χάνεται.
+const same = computed(() => (sendError.value?.code === 'errors.sameProblem' ? sendError.value.data?.sameAs : null));
+const sameHeading = ref(null);
+let lastSkip = false;
+watch(same, async (v) => {
+  if (!v) return;
+  await nextTick();
+  sameHeading.value?.focus();
+  announce(`${t('report.sameTitle')} ${t('report.sameLead', { category: t(`categories.${v.category}.label`), status: t(`status.${v.status}.label`), time: ago(v.closedAt) })}`);
+});
+function sameYes() {
+  submit({
+    kind: 'still_broken',
+    category: draft.value.category,
+    details: draft.value.details,
+    text: lastSkip ? '' : draft.value.text,
+    idempotencyKey: draft.value.idempotencyKey,
+    hp: hp.value,
+  });
+}
+function sameNo() {
+  draft.value.sameProblem = 'no';
+  send(lastSkip);
+}
+
 function send(skipText = false) {
+  lastSkip = skipText;
   const body = {
     kind: 'new',
+    sameProblem: draft.value.sameProblem,
     category: draft.value.category,
     details: draft.value.details,
     text: skipText ? '' : draft.value.text,
@@ -92,7 +121,17 @@ function send(skipText = false) {
       {{ t('report.place', { place: placeLabel }) }}<template v-if="draft.category && !textRequired"> · {{ t(`categories.${draft.category}.label`) }}</template>
     </p>
     <ErrorSummary :errors="errors" :params="{ n: draft.text.length }" />
-    <p v-if="sendError" class="callout-danger" role="alert">
+    <section v-if="same" class="bento-tile same-q" aria-labelledby="same-q-h">
+      <h2 id="same-q-h" ref="sameHeading" tabindex="-1">{{ t('report.sameTitle') }}</h2>
+      <p>{{ t('report.sameLead', { category: t(`categories.${same.category}.label`), status: t(`status.${same.status}.label`), time: ago(same.closedAt) }) }}</p>
+      <p id="same-why" class="muted">{{ t('report.sameWhy') }}</p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary btn-block btn-big" aria-describedby="same-why" :disabled="sending" @click="sameYes">{{ t('report.sameYes') }}</button>
+        <button type="button" class="btn btn-block btn-big" :disabled="sending" @click="sameNo">{{ t('report.sameNo') }}</button>
+      </div>
+      <p class="muted same-keep">{{ t('report.sameKeep') }}</p>
+    </section>
+    <p v-else-if="sendError" class="callout-danger" role="alert">
       {{ t(sendError.code, { n: draft.text.length }) }}
       <button type="button" class="btn btn-small" @click="send(false)">{{ t('common.retry') }}</button>
     </p>
@@ -139,3 +178,10 @@ function send(skipText = false) {
     </div>
   </form>
 </template>
+
+<style scoped>
+.same-q { margin: var(--space-4) 0; border-color: var(--primary); box-shadow: inset 4px 0 0 var(--primary); }
+.same-q h2 { margin-top: 0; font-size: var(--fs-xl); }
+.same-q h2:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.same-keep { margin: var(--space-3) 0 0; font-size: var(--fs-sm); }
+</style>

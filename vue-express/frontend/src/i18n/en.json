@@ -20,7 +20,11 @@
       "other": "{n} settings active"
     },
     "footerTagline": "Real-time accessibility reports.",
-    "footerNav": "Footer links"
+    "footerNav": "Footer links",
+    "tabAllOn": "Turn on: Tab through all text",
+    "tabAllOff": "Turn off: Tab through all text",
+    "tabAllOnMsg": "On. Tab now moves through all text on the page.",
+    "tabAllOffMsg": "Off. Tab stops only at links, buttons and fields."
   },
   "nav": {
     "label": "Main navigation",
@@ -220,7 +224,8 @@
     "roomYes": "Yes",
     "roomNo": "No",
     "roomThanks": "Thank you for confirming.",
-    "otherProblem": "Another problem"
+    "otherProblem": "Another problem",
+    "otherProblemAfterFix": "It's a different problem"
   },
   "levels": {
     "0": {
@@ -383,7 +388,20 @@
     "honeypot": "Do not fill in this field",
     "q3Other": "Describe the problem",
     "q3Required": "required",
-    "q3OtherHint": "Describe the obstacle at the place or in the area around it."
+    "q3OtherHint": "Describe the obstacle at the place or in the area around it.",
+    "q1rTitle": "Recently fixed. Broken again?",
+    "q1rLead": "“{category}”: the institution marked it “{status}” {time}.",
+    "q1rYes": "Yes, the same problem again",
+    "q1rOther": "No, it's a different problem",
+    "q1rWorks": "It works normally",
+    "sameWhy": "If it's the same, the same report reopens with its full history and counts under “Reopened” in the Index. No duplicates.",
+    "q1aWhy": "One tap is enough: your confirmation is added to the same report and shows the institution the problem is still there.",
+    "q1aCount": "So far: {n} people.",
+    "sameTitle": "Is it the same problem?",
+    "sameLead": "Here, “{category}” was marked “{status}” {time}.",
+    "sameYes": "Yes, the same problem again",
+    "sameNo": "No, it's a different problem",
+    "sameKeep": "Your choices and text are kept either way."
   },
   "qr": {
     "title": "What's wrong with the QR code?",
@@ -683,7 +701,8 @@
       "focus": "Strong keyboard focus indicator",
       "reduceMotion": "Stop animations",
       "hideImages": "Hide images and icons",
-      "listOnly": "List only (no map)"
+      "listOnly": "List only (no map)",
+      "tabAll": "Tab through all text (headings, paragraphs, numbers, statuses)"
     },
     "structure": "Page structure (headings and regions)",
     "headings": "Headings",
@@ -984,7 +1003,8 @@
     "descriptionRequired": "Describe the problem before sending.",
     "followGone": "This link no longer works.",
     "pushUnavailable": "Device alerts are not available. Choose email.",
-    "emailRequired": "Enter your email."
+    "emailRequired": "Enter your email.",
+    "sameProblem": "A problem here was just fixed. Is it the same one?"
   },
   "notFound": {
     "title": "Page not found",

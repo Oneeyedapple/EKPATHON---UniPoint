@@ -12,6 +12,7 @@ import AccessibilityPanel from '@/components/a11y/AccessibilityPanel.vue';
 import ReadingAids from '@/components/a11y/ReadingAids.vue';
 import A11yTooltip from '@/components/a11y/A11yTooltip.vue';
 import SpeakOnFocus from '@/components/a11y/SpeakOnFocus.vue';
+import TabAllText from '@/components/a11y/TabAllText.vue';
 import { a11y } from '@/composables/useA11ySettings';
 
 // Συντόμευση για το πάνελ: Alt + A (με τροποποιητή, WCAG 2.1.4· δουλεύει και με ελληνικό πληκτρολόγιο).
@@ -23,6 +24,12 @@ function onShortcut(e) {
 }
 
 const route = useRoute();
+
+// «Tab σε όλο το κείμενο» από το δεύτερο Tab της σελίδας. Η εστίαση μένει στο κουμπί· το μήνυμα ανακοινώνεται.
+function toggleTabAll() {
+  a11y.tabAll = !a11y.tabAll;
+  announce(a11y.tabAll ? t('app.tabAllOnMsg') : t('app.tabAllOffMsg'));
+}
 const panel = ref(null);
 const bare = computed(() => route.matched.some((r) => r.meta.bare));
 const wide = computed(() => route.meta.wide === true);
@@ -52,6 +59,10 @@ onBeforeUnmount(() => {
 
 <template>
   <a href="#main" class="skip-link">{{ t('app.skip') }}</a>
+  <!-- Δεύτερο Tab της σελίδας: «Tab σε όλο το κείμενο», για όσους δεν έχουν αναγνώστη οθόνης. -->
+  <button type="button" class="skip-link skip-taball" @click="toggleTabAll">
+    {{ a11y.tabAll ? t('app.tabAllOff') : t('app.tabAllOn') }}
+  </button>
   <SiteHeader :show-nav="!bare" @open-a11y="panel.open($event)" />
   <TabBar v-if="!bare" class="no-print" />
   <p v-if="!online" class="offline-bar" role="status">{{ t('app.offline') }}</p>
@@ -68,6 +79,7 @@ onBeforeUnmount(() => {
   <ReadingAids v-if="a11y.readingGuide || a11y.readingMask" />
   <A11yTooltip v-if="a11y.tooltips" />
   <SpeakOnFocus v-if="a11y.speakOnFocus" />
+  <TabAllText v-if="a11y.tabAll" />
   <LiveRegion />
 </template>
 
@@ -78,6 +90,10 @@ onBeforeUnmount(() => {
   padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-weight: 700;
 }
 .skip-link:focus { top: var(--space-2); color: var(--primary-text); }
+.skip-taball { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+/* Κείμενο που έγινε στάση του Tab: ίδια, σαφής ένδειξη εστίασης με τα κουμπιά. */
+[data-tabtext]:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+[data-tabtext]:focus-visible:not(td):not(th) { background: var(--primary-soft); }
 .site-main { min-height: calc(100vh - var(--header-h) - 12rem); }
 .site-main:focus { outline: none; }
 .offline-bar {

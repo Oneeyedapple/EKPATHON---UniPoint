@@ -26,6 +26,7 @@ export const DEFAULTS = Object.freeze({
   tooltips: false,
   focus: false, // ενισχυμένη ένδειξη εστίασης
   speakOnFocus: false, // «αναγνώστης οθόνης»: διαβάζει ό,τι εστιάζεις/πατάς
+  tabAll: false, // Tab σε όλο το κείμενο (όχι μόνο σε κουμπιά και συνδέσμους)
   speechRate: 1, // 0.75 | 1 | 1.25
   listOnly: false, // μόνο λίστα, χωρίς χάρτη
 });
@@ -33,11 +34,11 @@ export const DEFAULTS = Object.freeze({
 // Έτοιμα προφίλ (όπως τα Accessibility Profiles του UserWay).
 export const PROFILES = {
   motor: { reduceMotion: true, tooltips: true, focus: true, cursor: 'black' },
-  blind: { speakOnFocus: true, reduceMotion: true, listOnly: true },
+  blind: { speakOnFocus: true, tabAll: true, reduceMotion: true, listOnly: true },
   colorblind: { saturation: 'high', smartContrast: true },
   dyslexia: { dyslexia: true, reduceMotion: true },
-  lowvision: { text: 150, smartContrast: true, cursor: 'black', focus: true, links: true },
-  cognitive: { smartContrast: true, text: 125, reduceMotion: true, readingGuide: true, tooltips: true },
+  lowvision: { text: 150, smartContrast: true, cursor: 'black', focus: true, links: true, tabAll: true },
+  cognitive: { smartContrast: true, text: 125, reduceMotion: true, readingGuide: true, tooltips: true, tabAll: true },
   seizure: { reduceMotion: true, saturation: 'low' },
   adhd: { reduceMotion: true, readingMask: true, saturation: 'low' },
 };
@@ -63,7 +64,7 @@ export const a11y = reactive(read());
 const mq = (q) => window.matchMedia?.(q).matches;
 
 // Ιδιότητες που γράφονται ως data-a11y-<όνομα> όταν διαφέρουν από την προεπιλογή.
-const ATTRS = ['smartContrast', 'textSpacing', 'lineHeight', 'align', 'saturation', 'links', 'hideImages', 'dyslexia', 'cursor', 'focus', 'listOnly'];
+const ATTRS = ['smartContrast', 'textSpacing', 'lineHeight', 'align', 'saturation', 'links', 'hideImages', 'dyslexia', 'cursor', 'focus', 'listOnly', 'tabAll'];
 const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
 export function apply() {
@@ -95,6 +96,14 @@ export function apply() {
   // Οι παλιές ιδιότητες v0.2, αν έμειναν από προηγούμενη σελίδα.
   for (const old of ['dyslexia', 'underline', 'spacing', 'listOnly']) delete d.dataset[old];
 }
+
+// Η ανάγνωση κατά την εστίαση χωρίς Tab στο κείμενο θα διάβαζε μόνο κουμπιά: ανοίγει και το «Tab σε όλο το κείμενο».
+watch(
+  () => a11y.speakOnFocus,
+  (on, was) => {
+    if (on && !was) a11y.tabAll = true;
+  },
+);
 
 watch(
   a11y,
