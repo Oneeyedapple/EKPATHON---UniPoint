@@ -1,0 +1,34 @@
+{
+  "name": "unipoint",
+  "version": "0.2.0",
+  "private": true,
+  "description": "UniPoint: αναφορές προβλημάτων προσβασιμότητας στα πανεπιστήμια (Vue 3 + Express + PostgreSQL)",
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "setup": "node scripts/setup.js",
+    "setup:full": "node scripts/setup.js --full",
+    "db:up": "docker compose up -d db mailpit",
+    "db:migrate": "npm run migrate -w backend",
+    "db:seed": "npm run seed -w backend",
+    "db:reset": "npm run reset -w backend",
+    "build": "npm run build -w frontend",
+    "test": "npm run test -w shared && npm run test -w backend",
+    "test:e2e": "playwright test",
+    "check": "npm run check -w backend",
+    "up": "docker compose --profile full up -d --build",
+    "down": "docker compose --profile full down"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0"
+  }
+}

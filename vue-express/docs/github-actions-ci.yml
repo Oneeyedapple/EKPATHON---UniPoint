@@ -1,0 +1,53 @@
+# Σε κάθε push και Pull Request: unit tests, build, API έλεγχος από άκρη σε άκρη,
+# και Playwright (ροές μόνο με πληκτρολόγιο + axe WCAG 2.2 AA σε 3 θέματα).
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: unipoint
+          POSTGRES_USER: unipoint
+          POSTGRES_PASSWORD: unipoint
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U unipoint" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://unipoint:unipoint@localhost:5432/unipoint
+      TOKEN_HMAC_SECRET: ci-secret
+      JOB_SECRET: ci-job
+      DEMO_MODE: 'true'
+      DEMO_PASSWORD: ci-demo-password
+      DEMO_TOTP_SECRET: JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP
+      SMTP_URL: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run db:migrate && npm run db:seed
+      - name: Backend και frontend στο παρασκήνιο
+        run: |
+          npm run dev > dev.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf localhost:3000/health && curl -sf localhost:5173 >/dev/null && break; sleep 1; done
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright
+          path: |
+            test-results
+            dev.log

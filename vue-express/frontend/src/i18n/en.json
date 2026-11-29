@@ -1,0 +1,893 @@
+{
+  "app": {
+    "name": "UniPoint",
+    "skip": "Skip to content",
+    "demoBanner": "Demo data: incidents and the Index are not real.",
+    "language": "Language",
+    "switchTo": "Ελληνικά",
+    "switchToLabel": "Αλλαγή σε ελληνικά",
+    "home": "UniPoint, home",
+    "footerAccessibility": "Accessibility statement",
+    "footerPrivacy": "Privacy and terms",
+    "footerStaff": "Staff sign-in",
+    "footerNote": "UniPoint is not an emergency service.",
+    "offline": "You are offline. Anything you send will be kept on your device.",
+    "queueSent": "The report waiting on your device has been sent.",
+    "demoChip": "Demo",
+    "switchToShort": "ΕΛ",
+    "a11yActive": {
+      "one": "{n} setting active",
+      "other": "{n} settings active"
+    },
+    "footerTagline": "Real-time reports and updates on the accessibility of university spaces.",
+    "footerNav": "Footer links"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "report": "Report",
+    "map": "Map",
+    "list": "List",
+    "index": "Index",
+    "help": "Help",
+    "breadcrumbs": "Breadcrumb"
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "back": "Back",
+    "continue": "Continue",
+    "send": "Send",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "search": "Search",
+    "home": "Home",
+    "optional": "optional",
+    "yes": "Yes",
+    "no": "No",
+    "all": "All",
+    "results": {
+      "zero": "No results",
+      "one": "1 result",
+      "other": "{n} results"
+    },
+    "openFor": "open for {time}",
+    "ago": "{time} ago",
+    "at": "at {time}",
+    "errorTitle": "Something went wrong",
+    "page": "{title} – UniPoint",
+    "call": "Call {number}"
+  },
+  "home": {
+    "title": "Report an accessibility problem",
+    "lead": "Scan the QR code or choose a place. Reporting takes 3 taps and needs no account.",
+    "qrHintStrong": "See a UniPoint QR code?",
+    "qrHint": "Scan it with your phone camera and the place page opens straight away.",
+    "institutions": "Choose an institution",
+    "openProblems": {
+      "zero": "No open problems",
+      "one": "1 open problem",
+      "other": "{n} open problems"
+    },
+    "searchLabel": "Search for a place",
+    "searchHint": "E.g. “elevator” or “toilet”.",
+    "noResults": "No place found with that name. Try another word or choose a building.",
+    "left": "Left on {date}",
+    "eyebrow": "Accessibility of university spaces, in real time",
+    "searchPlaceholder": "Elevator, ramp, toilet…",
+    "suggestionsLabel": "Suggested places",
+    "suggestions": {
+      "one": "1 suggestion. Press the down arrow to choose it.",
+      "other": "{n} suggestions. Use the up and down arrows to choose."
+    },
+    "statsLabel": "Status right now",
+    "liveNow": "Live",
+    "statOpen": {
+      "zero": "Open problems",
+      "one": "Open problem",
+      "other": "Open problems"
+    },
+    "statPlaces": {
+      "one": "Place on the map",
+      "other": "Places on the map"
+    },
+    "statInstitutions": {
+      "one": "Participating institution",
+      "other": "Participating institutions"
+    },
+    "institutionsLead": "See the buildings, floors and status of every place.",
+    "buildingsCount": {
+      "zero": "No buildings",
+      "one": "1 building",
+      "other": "{n} buildings"
+    },
+    "placesCount": {
+      "zero": "no places",
+      "one": "1 place",
+      "other": "{n} places"
+    },
+    "stepsTitle": "How it works",
+    "stepsLead": "From a problem to everyone being informed, in under a minute.",
+    "steps": [
+      {
+        "title": "Find the place",
+        "text": "Scan the QR code next to the elevator, ramp or toilet, or search for it above."
+      },
+      {
+        "title": "Report in 3 taps",
+        "text": "Choose what isn’t working. No account and no personal details needed."
+      },
+      {
+        "title": "Everyone is informed",
+        "text": "The status changes for everyone right away, and the institution is emailed within 15 minutes."
+      }
+    ],
+    "recentTitle": "Recent reports",
+    "recentLead": "Places with an open problem right now. This list updates by itself.",
+    "recentAll": "All open problems",
+    "recentEmpty": "No open problems right now",
+    "recentEmptyText": "Every place we monitor is working, according to reports."
+  },
+  "emergency": {
+    "short": "Is someone in danger or are you trapped?",
+    "shortCall": "Call",
+    "title": "Emergency",
+    "body": "If someone is in danger or you are trapped, do not wait for the app. Call 112 or the building's porter.",
+    "elevatorExtra": "If you are trapped in an elevator, also press the car's alarm button.",
+    "trapped": "Are you trapped?",
+    "notEmergency": "UniPoint is not an emergency service.",
+    "call112": "Call 112",
+    "call199": "Call 199 (Fire service)",
+    "callPorter": "Call the porter"
+  },
+  "catalog": {
+    "buildings": "Buildings",
+    "floors": "Floors and places",
+    "noFloor": "No floor",
+    "places": {
+      "zero": "No places",
+      "one": "1 place",
+      "other": "{n} places"
+    },
+    "emptyBuilding": "There are no places in this building yet.",
+    "typeLabel": "Place type: {type}"
+  },
+  "place": {
+    "lastReport": "Last report: {time}",
+    "sentTo": "Sent to the institution: {time}",
+    "eta": "Estimated fix: {date}",
+    "officialLabel": "Official status",
+    "noteTitle": "Note from the institution",
+    "report": "Report a problem",
+    "reportAgain": "Did you run into it too?",
+    "stillBroken": "Still not working",
+    "works": "Works normally",
+    "youReported": "You have already reported this problem. Thank you!",
+    "history": "History",
+    "noHistory": "There is no history for this place.",
+    "qrBroken": "The QR code here is damaged or missing",
+    "unknown": "We couldn't find this place. The QR code may be old. Choose the place from the list.",
+    "chooseFromList": "Choose a place",
+    "left": "{institution} left UniPoint on {date}. Reports are no longer forwarded.",
+    "recentlyClosed": "The institution marked this “{status}” {time}. If that's not true, press “Still not working”.",
+    "events": {
+      "report": "Report",
+      "confirm": "Confirmed by another person",
+      "works": "Someone said it works",
+      "sent": "Sent to the institution",
+      "status": "{status}",
+      "note": "New note from the institution",
+      "eta": "New estimated fix date",
+      "reopen": "Reopened: “Still not working”",
+      "expired": "No new report for 72 hours",
+      "review": "Review"
+    },
+    "roomQuestion": "Is the room accessible?",
+    "roomYes": "Yes",
+    "roomNo": "No",
+    "roomThanks": "Thank you for confirming.",
+    "otherProblem": "Another problem"
+  },
+  "levels": {
+    "0": {
+      "label": "No reported problem",
+      "help": "There is no open report for this place."
+    },
+    "1": {
+      "label": "Problem reported",
+      "help": "One person reported a problem at {time}. Not confirmed yet."
+    },
+    "2": {
+      "label": "Several reports",
+      "help": "{n} people reported a problem. Last report: {time}."
+    },
+    "3": {
+      "label": "Confirmed by the institution",
+      "help": "{institution} confirmed the problem at {time}."
+    }
+  },
+  "status": {
+    "new": {
+      "label": "New",
+      "help": "The report will be sent to the institution with the next summary (within 15 minutes)."
+    },
+    "received": {
+      "label": "Received",
+      "help": "The report was sent to the institution."
+    },
+    "seen": {
+      "label": "Seen",
+      "help": "The institution opened the report."
+    },
+    "under_review": {
+      "label": "Under review",
+      "help": "The institution is checking the place."
+    },
+    "tech_confirmed": {
+      "label": "Technically confirmed",
+      "help": "The institution confirmed the problem."
+    },
+    "in_progress": {
+      "label": "In progress",
+      "help": "The repair has started."
+    },
+    "resolved": {
+      "label": "Fixed",
+      "help": "The institution says the problem is fixed. If not, press “Still not working”."
+    },
+    "not_found": {
+      "label": "Not found",
+      "help": "The institution found no problem when checking. If it persists, press “Still not working”."
+    },
+    "recheck_requested": {
+      "label": "Recheck requested",
+      "help": "Someone reported that the problem persists."
+    }
+  },
+  "categories": {
+    "elevator": {
+      "label": "Elevator",
+      "help": "Not working, not coming, or stops at the wrong floor."
+    },
+    "stairlift": {
+      "label": "Stairlift",
+      "help": "Not working or locked."
+    },
+    "ramp": {
+      "label": "Ramp",
+      "help": "Missing, damaged or blocked by objects."
+    },
+    "toilet": {
+      "label": "Toilet",
+      "help": "Not accessible, or no accessible toilet."
+    },
+    "room": {
+      "label": "Room",
+      "help": "The entrance or the room itself is not accessible."
+    },
+    "escalator": {
+      "label": "Escalator",
+      "help": "Not working."
+    },
+    "other": {
+      "label": "Other",
+      "help": "Something else blocks access."
+    }
+  },
+  "placeTypes": {
+    "elevator": "Elevator",
+    "stairlift": "Stairlift",
+    "ramp": "Ramp",
+    "toilet": "Toilet",
+    "room": "Room",
+    "escalator": "Escalator",
+    "entrance": "Entrance",
+    "other": "Other place"
+  },
+  "details": {
+    "not_working": "Not working at all",
+    "not_arriving": "Not coming",
+    "wrong_floor": "Doesn’t stop at the right floor",
+    "door_stuck": "Door won't open or close",
+    "buttons": "Broken buttons",
+    "locked": "It is locked",
+    "no_key": "No key found",
+    "blocked": "Something is blocking access",
+    "damaged": "The ramp is damaged",
+    "missing": "There is no ramp",
+    "too_steep": "The slope makes access difficult",
+    "used_as_storage": "Used as storage",
+    "no_grab_bars": "No grab bars",
+    "door_too_narrow": "Door too narrow",
+    "steps_at_entrance": "Step at the entrance",
+    "no_space": "No room for a wheelchair",
+    "stopped": "Stopped",
+    "intermittent": "Works intermittently",
+    "no_accessible_toilet": "There is no accessible toilet",
+    "toilet_locked": "The accessible toilet is locked",
+    "equipment_fault": "The equipment is faulty",
+    "not_wheelchair_accessible": "The space is not wheelchair accessible"
+  },
+  "report": {
+    "step": "Step {n} of 3",
+    "q1": "What is happening here?",
+    "q1yes": "Yes, there is a problem",
+    "q1no": "No, it works normally",
+    "q1aTitle": "A problem has already been reported here. Is it still the case?",
+    "q1aLead": "“{category}” was reported {time}.",
+    "q1aYes": "Yes, still the case",
+    "q1aNo": "No, it works",
+    "q1aOther": "It's something else",
+    "q2": "What is the problem?",
+    "q2Suggested": "Suggested for this place",
+    "q3": "Do you want to add anything? (optional)",
+    "q3Options": "Quick options",
+    "q3TextLabel": "Description",
+    "q3Hint": "Only the institution's service sees this text. Do not include personal details.",
+    "q3Dictation": "You can dictate with your keyboard's microphone.",
+    "charsLeft": {
+      "one": "1 character left",
+      "other": "{n} characters left"
+    },
+    "skipSend": "Skip and send",
+    "sending": "Sending…",
+    "place": "Place: {place}",
+    "doneTitle": "Your report has been recorded",
+    "doneNew": "Thank you. Your report has been recorded and will be sent to {institution} with the next update (within 15 minutes at most).",
+    "doneConfirmed": "Thank you. We added your confirmation to the existing report.",
+    "doneReopened": "Thank you. The problem has been reopened and the institution will be told with the next summary.",
+    "doneWorks": "Thank you. We'll take it into account for the place's status.",
+    "doneReview": "Your report has been recorded and will be checked by our team.",
+    "doneDuplicate": "You have already reported this problem. Thank you!",
+    "doneQueued": "You are offline right now. The report was saved and will be sent automatically when you're back online.",
+    "whatNow": "What happens now",
+    "whatNowText": "It already shows on the map. It will be sent to the technical services and the Accessibility Unit with the next summary, within 15 minutes. You can follow its status on the place page.",
+    "seePlace": "See the place",
+    "challengeTitle": "A quick check is needed",
+    "challengeText": "We need a quick check that you are human. If you can't complete it, press “Send without check”: our team will review the report first.",
+    "skipChallenge": "Send without check",
+    "honeypot": "Do not fill in this field",
+    "q3Other": "Describe the problem",
+    "q3Required": "required",
+    "q3OtherHint": "Describe the obstacle at the place or in the area around it."
+  },
+  "qr": {
+    "title": "What's wrong with the QR code?",
+    "missing": "It's missing",
+    "damaged": "It's torn or dirty",
+    "unscannable": "It won't scan",
+    "tampered": "It looks tampered with or leads elsewhere",
+    "comment": "Comment",
+    "submit": "Send to the UniPoint team",
+    "done": "Thank you. The UniPoint team will replace the QR code.",
+    "alsoReport": "If there is also an accessibility problem, report it here."
+  },
+  "filters": {
+    "title": "Filters",
+    "institution": "Institution",
+    "category": "Category",
+    "status": "Status",
+    "sort": "Sort",
+    "newest": "Most recent first",
+    "oldest": "Longest open first",
+    "anyStatus": "Any status"
+  },
+  "map": {
+    "title": "Map",
+    "lead": "The map only shows places with an open problem.",
+    "asList": "See the same as a list",
+    "legend": "Legend",
+    "noProblemsInstitution": "{institution}: no reported problem",
+    "pinLabel": "{place}, {building}: {level}",
+    "openPlace": "Place page",
+    "pan": "Move map",
+    "panUp": "Up",
+    "panDown": "Down",
+    "panLeft": "Left",
+    "panRight": "Right",
+    "newReport": "New report: {place}, {building}",
+    "statusChange": "Status change: {place}, {building}",
+    "listOnly": "“List only” mode is on. The map is hidden.",
+    "count": {
+      "zero": "No open problems",
+      "one": "1 open problem",
+      "other": "{n} open problems"
+    },
+    "campusScope": "NKUA Dept. of Informatics and Telecommunications",
+    "allScope": "All institutions",
+    "showAll": "Show all institutions",
+    "focusCampus": "Focus on the Informatics Department",
+    "campusLead": "All of the Department’s places, with their status.",
+    "campusCount": {
+      "zero": "No places",
+      "one": "1 place",
+      "other": "{n} places"
+    },
+    "pinFull": "{place}, {where}. {level}",
+    "closePopup": "Close",
+    "placePage": "Place page: {place}",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "keyboardHint": "With a keyboard: Tab moves between places, Enter shows details, Esc closes, + and − zoom.",
+    "institutionPage": "Institution page: {institution}",
+    "pinInstitution": "{institution}. {level}"
+  },
+  "list": {
+    "title": "List of open problems",
+    "empty": "There is no reported problem with these filters.",
+    "emptyBuilding": "There are no open reports in this building.",
+    "allPlaces": "All places"
+  },
+  "index": {
+    "title": "Responsiveness Index",
+    "demo": "Demo data. The Index will be published when there is enough real data.",
+    "caption": "How institutions responded to reports in the last 90 days",
+    "sortBy": "Sort by {col}",
+    "cols": {
+      "institution": "Institution",
+      "places": "Places",
+      "open": "Open incidents",
+      "firstResponse": "Median time to first response",
+      "noResponse": "% with no response",
+      "resolution": "Median time to fix",
+      "within72": "% within 72 hours",
+      "reopens": "Reopenings"
+    },
+    "how": "How it is calculated",
+    "howItems": [
+      "We count incidents from the last 90 days, except those the team rejected as fake.",
+      "First response: from when the incident was sent to the institution until the first staff action (e.g. “Seen”).",
+      "% with no response: incidents that were sent and got no response.",
+      "Fix time: from the first report until “Fixed”. % within 72 hours: incidents fixed within 3 days.",
+      "Reopenings: how many times someone pressed “Still not working” after “Fixed” or “Not found”.",
+      "Median: the middle value. One very slow incident doesn't distort the picture as much as an average would."
+    ],
+    "departed": "Institutions that left",
+    "departedOn": "{institution}, on {date}",
+    "noData": "—",
+    "sortedAsc": "ascending",
+    "sortedDesc": "descending"
+  },
+  "help": {
+    "title": "Help",
+    "how": "How it works",
+    "steps": [
+      "Find the place: scan the QR code or choose it from the catalogue.",
+      "Report the problem in 3 taps, without an account.",
+      "Everyone sees it on the map right away, and the institution gets an email within 15 minutes.",
+      "Follow the fix on the place page."
+    ],
+    "emergency": "Emergency",
+    "porters": "Institution porters",
+    "faq": "Frequently asked questions",
+    "faqs": [
+      {
+        "q": "Who sees my report?",
+        "a": "Everyone sees that there is a problem at the place, with nothing about you. Only the institution's service sees the text you write."
+      },
+      {
+        "q": "What does each colour mean?",
+        "a": "Green with ✓: no reported problem. Orange with !: one person reported a problem. Red with ✕: several reports or confirmed by the institution. The status is always written in text too."
+      },
+      {
+        "q": "Why don't you ask for an account?",
+        "a": "So anyone can report in a few seconds. An anonymous cookie stops the same device from counting twice."
+      },
+      {
+        "q": "What if the QR code doesn't work?",
+        "a": "Find the place from the home page and press “The QR code here is damaged or missing”. The UniPoint team will replace it."
+      }
+    ],
+    "contact": "Contact",
+    "contactText": "For anything else, write to us at"
+  },
+  "a11y": {
+    "button": "Accessibility",
+    "title": "Accessibility settings",
+    "intro": "Changes apply immediately and are saved only on this device.",
+    "shortcut": "Shortcut: Alt + A.",
+    "profilesTitle": "Profiles (several settings in one tap)",
+    "profileOn": "Profile on: {name}.",
+    "profiles": {
+      "none": {
+        "label": "None",
+        "help": "Your device's defaults."
+      },
+      "motor": {
+        "label": "Motor impaired",
+        "help": "Stop animations, tooltips, strong focus, big cursor."
+      },
+      "blind": {
+        "label": "Blind users",
+        "help": "Read on focus, list only, stop animations."
+      },
+      "colorblind": {
+        "label": "Colour blind",
+        "help": "High saturation and smart contrast."
+      },
+      "dyslexia": {
+        "label": "Dyslexia",
+        "help": "Dyslexia-friendly font, stop animations."
+      },
+      "lowvision": {
+        "label": "Low vision",
+        "help": "150% text, smart contrast, big cursor, highlighted links."
+      },
+      "cognitive": {
+        "label": "Cognitive and learning",
+        "help": "Smart contrast, bigger text, reading guide, tooltips."
+      },
+      "seizure": {
+        "label": "Seizure safe",
+        "help": "Stop animations and low saturation."
+      },
+      "adhd": {
+        "label": "ADHD",
+        "help": "Reading mask, stop animations, low saturation."
+      }
+    },
+    "sections": {
+      "read": "Read aloud",
+      "color": "Colours and contrast",
+      "text": "Text",
+      "nav": "Navigation, cursor and focus"
+    },
+    "readStart": "Read page",
+    "readPause": "Pause",
+    "readResume": "Resume",
+    "readStop": "Stop",
+    "speakOnFocus": "Screen reader: read what I focus or tap",
+    "speechRate": "Speech rate",
+    "rates": {
+      "0_75": "Slow",
+      "1": "Normal",
+      "1_25": "Fast"
+    },
+    "noVoice": "Your browser has no voice in this language, so read aloud is not available. You can add a voice in your device's speech settings.",
+    "theme": "Theme and contrast",
+    "themes": {
+      "auto": "Same as device",
+      "light": "Light",
+      "dark": "Dark",
+      "contrast": "High contrast",
+      "invert": "Invert colours"
+    },
+    "saturation": "Colour saturation",
+    "saturations": {
+      "normal": "Normal",
+      "low": "Low",
+      "high": "High",
+      "none": "Greyscale"
+    },
+    "text": "Text size",
+    "textSpacing": "Letter and word spacing",
+    "lineHeight": "Line height",
+    "levels": {
+      "0": "Normal",
+      "1": "Larger",
+      "2": "Largest"
+    },
+    "align": "Text alignment",
+    "aligns": {
+      "auto": "As the page",
+      "left": "Left",
+      "center": "Centre",
+      "right": "Right"
+    },
+    "cursor": "Cursor",
+    "cursors": {
+      "normal": "Normal",
+      "black": "Big black",
+      "white": "Big white"
+    },
+    "switches": {
+      "smartContrast": "Smart contrast (all text at maximum contrast)",
+      "links": "Highlight links",
+      "dyslexia": "Dyslexia-friendly font",
+      "readingGuide": "Reading guide (a bar that follows the cursor)",
+      "readingMask": "Reading mask (dims the rest of the page)",
+      "tooltips": "Tooltips (show the name of every button and image)",
+      "focus": "Strong keyboard focus indicator",
+      "reduceMotion": "Stop animations",
+      "hideImages": "Hide images and icons",
+      "listOnly": "List only (no map)"
+    },
+    "structure": "Page structure (headings and regions)",
+    "headings": "Headings",
+    "landmarksTitle": "Regions",
+    "landmarks": {
+      "header": "Header",
+      "nav": "Navigation",
+      "main": "Main content",
+      "footer": "Footer",
+      "aside": "Side menu",
+      "search": "Search"
+    },
+    "sr": {
+      "link": "link",
+      "button": "button",
+      "select": "list box",
+      "field": "text field",
+      "heading": "heading",
+      "radio": "option",
+      "checkbox": "checkbox",
+      "checked": "checked",
+      "notChecked": "not checked",
+      "current": "current page"
+    },
+    "reset": "Reset all",
+    "resetDone": "Settings have been reset.",
+    "statement": "Accessibility statement"
+  },
+  "accessibility": {
+    "title": "Accessibility statement",
+    "body": [
+      "UniPoint aims to conform to WCAG 2.2 level AA on every screen.",
+      "Built-in “Accessibility settings” panel (button at the top left or Alt + A): profiles by need, read aloud, themes and contrast, saturation, text size and spacing, alignment, dyslexia font, link highlighting, big cursor, reading guide and mask, tooltips, strong focus, stop animations, hide images and page structure. We use no third-party overlay or script.",
+      "What was tested: automated axe checks on all pages and themes, a complete report using only the keyboard, 200% and 400% zoom, reduced motion, Windows high contrast mode.",
+      "Known exceptions: the map relies on OpenStreetMap tiles; the List always gives the same information without a map. The quality of “Read aloud” depends on the device's voice.",
+      "Date of last check: filled in before every release.",
+      "Found an accessibility problem in UniPoint itself? Email the team (Help page)."
+    ]
+  },
+  "privacy": {
+    "title": "Privacy, cookies and terms",
+    "sections": [
+      {
+        "h": "What we collect",
+        "p": "The place, category, options and optional text of the report, and the time. We don't ask for your name, email or location."
+      },
+      {
+        "h": "Report cookie",
+        "p": "One anonymous, necessary cookie (up_dev) so the same device doesn't count twice for the same problem. Only a cryptographic fingerprint of it is stored. We use no tracking or analytics cookies."
+      },
+      {
+        "h": "Abuse protection",
+        "p": "We keep a cryptographic fingerprint of your IP address for 30 days, for report limits. If behaviour looks suspicious, a Cloudflare Turnstile check may be requested; there is always an option without a check."
+      },
+      {
+        "h": "Retention",
+        "p": "Reports stay in the place's history for the Index. IP fingerprints are deleted after 30 days. Email links expire after 7 days."
+      },
+      {
+        "h": "Terms of use",
+        "p": "Report only real problems, without personal details. UniPoint is not an emergency service: if anyone is in danger, call 112."
+      }
+    ]
+  },
+  "action": {
+    "title": "Confirm action",
+    "lead": "You chose from the email:",
+    "confirm": "Confirm: {action}",
+    "etaLabel": "Estimated fix date",
+    "noteLabel": "Note to users",
+    "noteHint": "Shown on the place page, e.g. an alternative route.",
+    "done": "Done. The status is now “{status}” and shows on the map right away.",
+    "expired": "The link has expired. Sign in to the dashboard.",
+    "used": "This link has already been used.",
+    "invalid": "The link is not valid.",
+    "closed": "The incident is closed.",
+    "login": "Sign in to the dashboard",
+    "reporters": {
+      "one": "1 person reported",
+      "other": "{n} people reported"
+    }
+  },
+  "staff": {
+    "nav": "Staff menu",
+    "incidents": "Incidents",
+    "places": "Places and QR",
+    "settings": "Settings",
+    "ops": "UniPoint team",
+    "logout": "Sign out",
+    "public": "Public site",
+    "loginTitle": "Staff sign-in",
+    "email": "Email",
+    "password": "Password",
+    "login": "Sign in",
+    "forgot": "Forgot your password?",
+    "forgotSent": "If an account exists with this email, you will receive a link to set a new password.",
+    "sendLink": "Send link",
+    "mfaTitle": "Code from your app",
+    "mfaLead": "Enter the 6-digit code from your authenticator app (e.g. Google Authenticator, Microsoft Authenticator, 1Password).",
+    "mfaCode": "6-digit code",
+    "mfaEnrollTitle": "Set up the 6-digit code",
+    "mfaEnrollLead": "Scan the QR code with your authenticator app or type the key. Then enter the code it shows.",
+    "mfaKey": "Key",
+    "verify": "Verify",
+    "resetTitle": "Set password",
+    "newPassword": "New password (at least 10 characters)",
+    "resetDone": "Your password has been set. You can sign in.",
+    "groups": {
+      "needsResponse": "Need a response",
+      "inProgress": "In progress",
+      "closed": "Closed (30 days)"
+    },
+    "groupEmpty": "No incidents.",
+    "building": "Building",
+    "cols": {
+      "place": "Place",
+      "category": "Category",
+      "level": "Community indicator",
+      "status": "Official status",
+      "reports": "Reports",
+      "open": "Open"
+    },
+    "businessHours": {
+      "one": "1 working hour",
+      "other": "{n} working hours"
+    },
+    "incident": "Incident",
+    "actions": "Actions",
+    "noActions": "There are no actions available for your role in this status.",
+    "publicNote": "Note to users",
+    "publicNoteHint": "Shown on the place page, e.g. an alternative route.",
+    "eta": "Estimated fix",
+    "saveNote": "Save note",
+    "saved": "Saved.",
+    "statusChanged": "Status changed to “{status}”.",
+    "reportsTitle": "Reports (private texts)",
+    "noText": "no text",
+    "timeline": "History",
+    "times": "Times",
+    "opened": "Opened",
+    "sent": "Sent",
+    "firstResponse": "First response",
+    "closedAt": "Closed",
+    "actor": {
+      "public": "Public",
+      "staff": "Staff",
+      "email": "From email",
+      "system": "System",
+      "ops": "UniPoint team"
+    },
+    "reportKinds": {
+      "new": "New report",
+      "still_broken": "Confirmation",
+      "works": "Works"
+    },
+    "qrStatus": {
+      "ok": "OK",
+      "reported": "Reported damaged",
+      "scheduled": "Scheduled",
+      "replaced": "Replaced"
+    },
+    "printQr": "Print QR",
+    "readOnly": "Read only: places are managed by the UniPoint team.",
+    "hours": "Working hours and porter",
+    "workStart": "Start",
+    "workEnd": "End",
+    "porter": "Porter phone",
+    "routing": "Routing by category",
+    "routingHint": "Addresses separated by commas.",
+    "to": "Recipients",
+    "cc": "CC",
+    "users": "Users and roles",
+    "invite": "Invite user",
+    "name": "Name",
+    "role": "Role",
+    "roles": {
+      "typa": "Technical services",
+      "mopro": "Accessibility Unit",
+      "inst_admin": "Institution admin",
+      "ops": "UniPoint team"
+    },
+    "deactivate": "Deactivate",
+    "activate": "Activate",
+    "invited": "Invitation pending",
+    "mfaOn": "MFA on",
+    "testEmail": "Send test email",
+    "testSent": "Sent to {n} addresses.",
+    "chooseInstitution": "Choose institution"
+  },
+  "ops": {
+    "nav": "Team menu",
+    "overview": "Overview",
+    "qr": "QR queue",
+    "review": "Review",
+    "institutions": "Institutions",
+    "demo": "Demo",
+    "openIncidents": "Open incidents",
+    "unanswered": "No response",
+    "qrPending": "QR pending",
+    "reviewPending": "Suspicious reports",
+    "outboxPending": "Waiting for summary",
+    "outboxFailed": "Failed 3 times",
+    "lastRuns": "Latest summaries",
+    "live": "Live connections",
+    "neverRan": "Hasn't run yet.",
+    "emails": {
+      "one": "1 email",
+      "other": "{n} emails"
+    },
+    "problem": "Fault type",
+    "reportedAt": "Reported",
+    "declarations": "Reports",
+    "assignee": "Assigned to",
+    "assign": "Assign",
+    "printNew": "Print new",
+    "scheduled": "Scheduled",
+    "replaced": "Replaced",
+    "qrEmpty": "The QR queue is empty.",
+    "reason": "Signal",
+    "reasons": {
+      "honeypot": "Honeypot",
+      "spike": "Sudden spike",
+      "challenge_failed": "Check failed",
+      "rate_limit": "Rate limit (no check)",
+      "manual": "Manual"
+    },
+    "approve": "Approve",
+    "reject": "Reject",
+    "reviewEmpty": "There are no suspicious reports.",
+    "device24h": "Reports from this device in 24 hours: {n}",
+    "leftOn": "Left on",
+    "leave": "Leave",
+    "rejoin": "Rejoin",
+    "import": "Import places from CSV",
+    "importHint": "Columns: institution, building, building_name_el, building_name_en, floor_level, floor_name_el, floor_name_en, code, type, name_el, name_en, lat, lng",
+    "importDone": "New places: {created}, updated: {updated}.",
+    "importErrors": "Errors (nothing was written):",
+    "csv": "CSV content",
+    "addPlace": "Add or edit place",
+    "deactivatePlace": "Hide",
+    "activatePlace": "Show",
+    "digestNow": "Send summary now",
+    "digestDone": "The summary ran: {emails} emails, {incidents} incidents.",
+    "reset": "Reset demo data",
+    "resetConfirm": "All demo reports will be deleted. Press again to confirm.",
+    "resetDone": "Demo data has been reset.",
+    "banner": "“Demo data” banner on every page",
+    "allowlist": "No rate limits for this device",
+    "allowlistDone": "This device was added to the team list.",
+    "inbox": "Demo inbox",
+    "inboxEmpty": "No email has been sent yet.",
+    "to": "To",
+    "showText": "Plain text",
+    "showHtml": "HTML"
+  },
+  "errors": {
+    "invalid": "Check the form fields.",
+    "noCategory": "Choose what the problem is to continue.",
+    "noQrProblem": "Choose what's wrong with the QR code.",
+    "textTooLong": "The text is too long. Write up to 500 characters (now: {n}).",
+    "offline": "You are offline. We kept the report on your device and will send it when you're back online.",
+    "duplicate": "You have already reported this problem. Thank you.",
+    "server": "Something went wrong on our side. Your report was not lost. Please try again shortly.",
+    "dbUnavailable": "The service is not responding right now. Please try again shortly.",
+    "unknownPlace": "We couldn't find this place. The QR code may be old. Choose the place from the list.",
+    "institutionLeft": "The institution has left UniPoint. Reports are no longer forwarded.",
+    "notFound": "Page not found.",
+    "forbidden": "You don't have access here.",
+    "loginRequired": "You need to sign in.",
+    "mfaRequired": "The 6-digit code is required.",
+    "badLogin": "Wrong email or password.",
+    "badEmail": "Enter a valid email.",
+    "required": "This field is required.",
+    "badCode": "The code is not correct. Enter the current 6-digit code.",
+    "tooManyAttempts": "Too many attempts. Try again in 15 minutes.",
+    "transitionNotAllowed": "This change isn't allowed from the current status or for your role.",
+    "alreadyOpen": "There is already an open incident at this place.",
+    "linkExpired": "The link has expired. Sign in to the dashboard.",
+    "linkUsed": "This link has already been used.",
+    "linkInvalid": "The link is not valid.",
+    "passwordShort": "The password needs at least 10 characters.",
+    "emailExists": "A user with this email already exists.",
+    "nothingToUpdate": "Nothing changed.",
+    "badHours": "The end must be after the start.",
+    "csvColumns": "Columns are missing from the CSV.",
+    "csvRows": "Some CSV rows have errors.",
+    "alreadyReviewed": "This report has already been reviewed.",
+    "cannotEditSelf": "You can't change your own account.",
+    "chooseInstitution": "Choose an institution.",
+    "summary": {
+      "one": "There is 1 error",
+      "other": "There are {n} errors"
+    },
+    "descriptionRequired": "Describe the problem before sending."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The link may be old. Start from the home page."
+  }
+}

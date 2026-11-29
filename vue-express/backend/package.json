@@ -1,0 +1,30 @@
+{
+  "name": "@unipoint/backend",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "UniPoint API: Express 5 + PostgreSQL (pg), χωρίς ORM",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "migrate": "node src/scripts/migrate.js",
+    "seed": "node src/scripts/seed.js",
+    "reset": "node src/scripts/migrate.js && node src/scripts/seed.js",
+    "digest": "node src/scripts/run-digest.js",
+    "check": "node src/scripts/check-api.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@unipoint/shared": "*",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "nodemailer": "^10.6.1",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

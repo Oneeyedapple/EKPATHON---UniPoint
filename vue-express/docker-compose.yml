@@ -1,0 +1,76 @@
+# UniPoint · Docker
+#
+# Ανάπτυξη (προτείνεται): μόνο βάση + Mailpit στο Docker, backend/frontend με npm run dev.
+#   docker compose up -d db mailpit
+#   npm run db:migrate && npm run db:seed && npm run dev
+#
+# Με μία εντολή (φτιάχνει και το .env):  npm run setup   ή   npm run setup:full
+#
+# Όλη η εφαρμογή σε containers (όπως σε server):
+#   docker compose --profile full up -d --build
+#   → http://localhost:8080 (εφαρμογή) · http://localhost:8025 (Mailpit: email σύνοψης)
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: unipoint
+      POSTGRES_USER: unipoint
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-unipoint}
+      TZ: UTC
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U unipoint -d unipoint"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # Δοκιμαστικός SMTP server με web inbox: εδώ «φτάνουν» τα email σε ανάπτυξη/demo.
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025" # web
+      - "127.0.0.1:1025:1025" # SMTP
+    restart: unless-stopped
+
+  backend:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://unipoint:${DB_PASSWORD:-unipoint}@db:5432/unipoint
+      SMTP_URL: ${DOCKER_SMTP_URL:-smtp://mailpit:1025}
+      PUBLIC_URL: ${DOCKER_PUBLIC_URL:-http://localhost:8080}
+      MIGRATE_ON_START: "true"
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      TRUST_PROXY: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  frontend:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:

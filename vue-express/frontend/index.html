@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="el">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1D4ED8" />
+    <meta name="description" content="Αναφέρετε προβλήματα προσβασιμότητας στα πανεπιστήμια σε 3 πατήματα, χωρίς λογαριασμό." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+    <title>UniPoint</title>
+    <!-- Ρυθμίσεις προσβασιμότητας ΠΡΙΝ σχεδιαστεί η σελίδα: καμία αναλαμπή άλλων χρωμάτων.
+         Ίδια λογική με το src/composables/useA11ySettings.js. -->
+    <script>
+      (function () {
+        var d = document.documentElement;
+        var s = {};
+        try { s = JSON.parse(localStorage.getItem('unipoint:a11y') || '{}') || {}; } catch (e) {}
+        var mq = function (q) { return window.matchMedia && window.matchMedia(q).matches; };
+        var theme = s.theme && s.theme !== 'auto' ? s.theme
+          : mq('(prefers-contrast: more)') ? 'contrast'
+          : mq('(prefers-color-scheme: dark)') ? 'dark' : 'light';
+        d.setAttribute('data-theme', theme === 'invert' ? 'light' : theme);
+        d.setAttribute('data-text', String(s.text || 100));
+        d.setAttribute('data-motion', s.reduceMotion || mq('(prefers-reduced-motion: reduce)') ? 'reduce' : 'full');
+        if (s.underline) s.links = true;
+        if (s.spacing && !s.lineHeight) s.lineHeight = 1;
+        var defs = { smartContrast: false, textSpacing: 0, lineHeight: 0, align: 'auto', saturation: 'normal', links: false,
+          hideImages: false, dyslexia: false, cursor: 'normal', focus: false, listOnly: false };
+        for (var k in defs) {
+          var v = s[k];
+          if (v !== undefined && v !== defs[k] && v !== false) {
+            d.setAttribute('data-a11y-' + k.replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }), v === true ? 'on' : String(v));
+          }
+        }
+        var f = [];
+        if (theme === 'invert') f.push('invert(1) hue-rotate(180deg)');
+        if (s.saturation === 'low') f.push('saturate(0.5)');
+        if (s.saturation === 'high') f.push('saturate(2)');
+        if (s.saturation === 'none') f.push('grayscale(1)');
+        if (f.length) { d.style.setProperty('--a11y-filter', f.join(' ')); d.setAttribute('data-a11y-filter', theme === 'invert' ? 'invert' : 'on'); }
+        if (location.pathname === '/en' || location.pathname.indexOf('/en/') === 0) d.lang = 'en';
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript>
+      <p style="padding:16px;font-size:18px">Το UniPoint χρειάζεται JavaScript. Για έκτακτη ανάγκη καλέστε <a href="tel:112">112</a>.</p>
+    </noscript>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,193 @@
+/* =====================================================================
+   UniPoint · Design tokens (Φάση 1 ανασχεδιασμού)
+   Δύο επίπεδα:
+     1. Primitives: η παλέτα, η κλίμακα χώρου/τυπογραφίας, γωνίες, σκιές.
+     2. Semantic: τι σημαίνει κάθε χρώμα (--text, --primary, --brand…), ανά θέμα.
+   Τα components χρησιμοποιούν ΜΟΝΟ semantic tokens, ώστε τα θέματα του πάνελ
+   προσβασιμότητας (ανοιχτό, σκοτεινό, υψηλή αντίθεση, αναστροφή) να δουλεύουν παντού.
+   Αντιθέσεις (WCAG 2.2) στα σχόλια, υπολογισμένες με τον τύπο του WCAG.
+   ===================================================================== */
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/InterVariable.woff2') format('woff2-variations'), url('/fonts/InterVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  /* Υποσύνολο: λατινικά, ελληνικά (μονοτονικά + πολυτονικά), στίξη. Άδεια OFL: /fonts/Inter-LICENSE.txt */
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0370-03FF, U+1F00-1FFF,
+    U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* ---------- Παλέτα ---------- */
+  --navy-950: #071633;
+  --navy-900: #0b2350; /* ταυτότητα · 15,32:1 σε λευκό */
+  --navy-800: #12306a;
+  --navy-700: #1b3f86;
+  --royal-800: #1e40af;
+  --royal-700: #1d4ed8; /* ενέργειες · 6,70:1 σε λευκό, 6,03:1 σε royal-50 */
+  --royal-100: #dce6ff;
+  --royal-50: #eef3ff;
+  --slate-900: #0f172a; /* 17,85:1 */
+  --slate-700: #334155;
+  --slate-600: #475569; /* 7,58:1 · 6,92:1 σε slate-100 */
+  --slate-500: #64748b; /* 4,76:1 · όρια πεδίων (απαιτείται 3:1) */
+  --slate-300: #cbd5e1;
+  --slate-200: #e2e8f0;
+  --slate-100: #f1f5f9;
+  --canvas: #f5f7fb;
+
+  /* ---------- Τυπογραφία ---------- */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+  --fs-xs: 0.75rem; /* 12 */
+  --fs-sm: 0.875rem; /* 14 */
+  --fs-base: 1rem; /* 16 */
+  --fs-md: 1.125rem; /* 18: σώμα κειμένου (προδιαγραφή MVP) */
+  --fs-lg: 1.25rem; /* 20 */
+  --fs-xl: 1.5rem; /* 24 */
+  --fs-2xl: 1.875rem; /* 30 */
+  --fs-3xl: 2.25rem; /* 36 */
+  --fs-4xl: 2.875rem; /* 46: hero σε υπολογιστή */
+  --lh-tight: 1.15;
+  --lh-snug: 1.3;
+  --lh-body: 1.55;
+
+  /* ---------- Χώρος (βήμα 4 px) ---------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* ---------- Σχήματα ---------- */
+  --radius-sm: 6px; /* κουμπιά, πεδία */
+  --radius-md: 10px; /* κάρτες */
+  --radius-lg: 14px; /* μεγάλα panels, hero search */
+  --radius-pill: 999px; /* μόνο σημάδια κατάστασης */
+  --container: 74rem; /* 1184 px */
+  --container-narrow: 46rem;
+  --header-h: 4rem;
+  --tabbar-h: 4rem;
+  --target: 2.75rem; /* 44 px */
+
+  /* ---------- Κίνηση ---------- */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur: 180ms;
+}
+
+/* =====================================================================
+   Semantic tokens ανά θέμα
+   ===================================================================== */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: var(--canvas);
+  --surface: #ffffff;
+  --surface-2: var(--slate-100);
+  --surface-hover: #f8fafc;
+  --text: var(--slate-900);
+  --text-2: var(--slate-600);
+  --border: var(--slate-500);
+  --border-soft: var(--slate-200);
+  --primary: var(--royal-700);
+  --primary-hover: var(--royal-800);
+  --primary-text: #ffffff;
+  --primary-soft: var(--royal-50);
+  --brand: var(--navy-900);
+  --brand-2: var(--navy-800);
+  --brand-text: #ffffff; /* 15,32:1 σε navy-900 */
+  --brand-text-2: #b4c6f0; /* 8,96:1 σε navy-900 */
+  --brand-border: rgb(255 255 255 / 0.18);
+  --ok: #1e7b34; /* 5,33:1 · 5,06:1 σε ok-soft */
+  --warn: #b45309; /* 5,02:1 · 4,84:1 σε warn-soft */
+  --danger: #b91c1c; /* 6,47:1 · 5,91:1 σε danger-soft */
+  --official: var(--royal-700);
+  --ok-soft: #ecfdf3;
+  --warn-soft: #fffbeb;
+  --danger-soft: #fef2f2;
+  --official-soft: var(--royal-50);
+  --focus: var(--royal-700);
+  --focus-on-brand: #ffffff;
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 1px rgb(15 23 42 / 0.03);
+  --shadow-md: 0 6px 16px -6px rgb(15 23 42 / 0.12), 0 2px 4px -2px rgb(15 23 42 / 0.06);
+  --shadow-lg: 0 18px 40px -12px rgb(11 35 80 / 0.28), 0 4px 10px -4px rgb(11 35 80 / 0.12);
+  --shadow: var(--shadow-sm);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --surface: #111a2e;
+  --surface-2: #16213a;
+  --surface-hover: #15203a;
+  --text: #e2e8f0; /* 14,07:1 σε surface */
+  --text-2: #94a3b8; /* 6,76:1 */
+  --border: #7c8ba3; /* 5,02:1 */
+  --border-soft: #23304a;
+  --primary: #7aa2ff; /* 6,97:1 */
+  --primary-hover: #a5c0ff;
+  --primary-text: #0b1220; /* 7,52:1 */
+  --primary-soft: #16244a;
+  --brand: #0e1c3d;
+  --brand-2: #15284f;
+  --brand-text: #ffffff; /* 16,77:1 */
+  --brand-text-2: #c7d2fe; /* 11,24:1 */
+  --brand-border: rgb(255 255 255 / 0.16);
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --official: #7aa2ff;
+  --ok-soft: #052e16;
+  --warn-soft: #3b2604;
+  --danger-soft: #3f0d0d;
+  --official-soft: #16244a;
+  --focus: #a5c0ff;
+  --focus-on-brand: #ffffff;
+  --shadow-sm: none;
+  --shadow-md: 0 6px 16px -6px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 18px 40px -12px rgb(0 0 0 / 0.6);
+  --shadow: none;
+}
+
+[data-theme='contrast'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #000000;
+  --surface-2: #000000;
+  --surface-hover: #000000;
+  --text: #ffffff;
+  --text-2: #ffffff;
+  --border: #ffffff;
+  --border-soft: #ffffff;
+  --primary: #ffff00;
+  --primary-hover: #ffffff;
+  --primary-text: #000000;
+  --primary-soft: #000000;
+  --brand: #000000;
+  --brand-2: #000000;
+  --brand-text: #ffffff;
+  --brand-text-2: #ffffff;
+  --brand-border: #ffffff;
+  --ok: #7cff8a;
+  --warn: #ffd84d;
+  --danger: #ff8c8c;
+  --official: #8ec5ff;
+  --ok-soft: #000;
+  --warn-soft: #000;
+  --danger-soft: #000;
+  --official-soft: #000;
+  --focus: #ffff00;
+  --focus-on-brand: #ffff00;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow: none;
+}

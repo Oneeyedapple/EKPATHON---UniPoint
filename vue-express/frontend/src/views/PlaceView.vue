@@ -1,0 +1,198 @@
+<script setup>
+// Η σημαντικότερη οθόνη: εδώ οδηγεί το QR και εδώ ξεκινά κάθε αναφορά.
+import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
+import { get } from '@/api/client';
+import { t, pick, lp } from '@/i18n';
+import { useApi, usePageTitle } from '@/composables/core';
+import { useLive } from '@/composables/useLive';
+import { useSubmitReport } from '@/composables/useSubmitReport';
+import { ago, timeOf, dateOf, dateTimeOf } from '@/utils/format';
+import { LEVEL_STYLE } from '@unipoint/shared/status';
+import PageState from '@/components/layout/PageState.vue';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.vue';
+import StatusBadge from '@/components/status/StatusBadge.vue';
+import OfficialTag from '@/components/status/OfficialTag.vue';
+
+const route = useRoute();
+const code = () => String(route.params.code).toUpperCase();
+const api = useApi(() => get(`/places/${code()}`));
+const p = computed(() => api.data.value);
+const inc = computed(() => p.value?.incident);
+const { submit, sending } = useSubmitReport(code);
+
+// Αίθουσες: μία ερώτηση «Είναι προσβάσιμη η αίθουσα;» με Ναι / Όχι (όπως στο main, εκεί για το
+// Αμφιθέατρο του Τμήματος Πληροφορικής· εδώ για κάθε αίθουσα).
+//  · Ναι, χωρίς ανοιχτό πρόβλημα → μόνο ευχαριστούμε (δεν στέλνεται τίποτα).
+//  · Ναι, με ανοιχτό πρόβλημα → «Λειτουργεί κανονικά».   · Όχι → νέα αναφορά ή «Ισχύει ακόμη».
+const isRoom = computed(() => p.value?.type === 'room');
+const roomThanks = ref('');
+function roomYes() {
+  if (inc.value) submit({ kind: 'works' });
+  else roomThanks.value = t('place.roomThanks');
+}
+
+const subtitle = computed(() =>
+  p.value
+    ? [pick(p.value.institution.short), pick(p.value.building.dept), pick(p.value.building.name), p.value.floor && pick(p.value.floor.name)]
+        .filter(Boolean)
+        .join(' · ')
+    : '',
+);
+const levelHelp = computed(() => {
+  const x = p.value;
+  if (!x) return '';
+  const i = x.incident;
+  return t(`levels.${x.level}.help`, {
+    time: timeOf(x.level === 3 ? i?.confirmedAt : i?.lastReportAt),
+    n: i?.reporters,
+    institution: pick(x.institution.short),
+  });
+});
+
+usePageTitle(() => (p.value ? `${pick(p.value.name)}, ${pick(p.value.building.name)}` : api.error.value ? t('notFound.title') : t('common.loading')));
+onMounted(() => api.load());
+watch(() => route.params.code, () => {
+  roomThanks.value = '';
+  api.load();
+});
+useLive('place', (d) => {
+  if (d.place?.code === code()) api.load();
+});
+</script>
+
+<template>
+  <PageState :loading="api.loading.value && !p" :error="api.error.value && api.error.value.status !== 404 ? api.error.value : null" @retry="api.load()">
+    <!-- Άγνωστος κωδικός (παλιό QR) -->
+    <template v-if="api.error.value?.status === 404">
+      <h1>{{ t('notFound.title') }}</h1>
+      <p class="callout callout-warn">{{ t('place.unknown') }}</p>
+      <div class="actions">
+        <RouterLink class="btn btn-primary btn-block btn-big" :to="lp('/')">{{ t('place.chooseFromList') }}</RouterLink>
+      </div>
+    </template>
+
+    <template v-else-if="p">
+      <Breadcrumbs
+        :items="[
+          { label: pick(p.institution.short), to: lp(`/i/${p.institution.slug}`) },
+          { label: pick(p.building.dept) || pick(p.building.name), to: lp(`/i/${p.institution.slug}/${p.building.slug}`) },
+          { label: p.floor ? pick(p.floor.name) : pick(p.name) },
+        ]"
+      />
+      <!-- Ο τίτλος διαβάζεται μαζί με το πού βρίσκεται και την κατάσταση. -->
+      <h1 aria-describedby="point-context point-status">{{ pick(p.name) }}</h1>
+      <p v-if="p.hint" class="hint-line">{{ pick(p.hint) }}</p>
+      <p id="point-context" class="muted subtitle">{{ subtitle }}</p>
+
+      <!-- Κάρτα κατάστασης -->
+      <section class="card status-card" :class="`tone-${LEVEL_STYLE[p.level].tone}`" aria-labelledby="status-title">
+        <h2 id="status-title" class="sr-only">{{ t('place.officialLabel') }}</h2>
+        <p><span id="point-status"><StatusBadge :level="p.level" /></span></p>
+        <p>{{ levelHelp }}</p>
+        <template v-if="inc">
+          <p v-if="inc.officialStatus !== 'new'">
+            <OfficialTag :status="inc.officialStatus" with-label /> <span class="muted">{{ t(`status.${inc.officialStatus}.help`) }}</span>
+          </p>
+          <p v-else class="muted">{{ t('status.new.help') }}</p>
+          <ul class="plain meta">
+            <li>{{ t('place.lastReport', { time: ago(inc.lastReportAt) }) }}</li>
+            <li v-if="inc.sentAt">{{ t('place.sentTo', { time: timeOf(inc.sentAt) }) }}</li>
+            <li v-if="inc.eta">{{ t('place.eta', { date: dateOf(inc.eta) }) }}</li>
+          </ul>
+          <div v-if="inc.publicNote" class="callout note">
+            <strong>{{ t('place.noteTitle') }}:</strong> {{ inc.publicNote }}
+          </div>
+        </template>
+        <p v-else-if="p.recentlyClosed" class="muted">
+          {{ t('place.recentlyClosed', { status: t(`status.${p.recentlyClosed.status}.label`), time: ago(p.recentlyClosed.at) }) }}
+        </p>
+      </section>
+
+      <p v-if="!p.institution.active" class="callout callout-warn">
+        {{ t('place.left', { institution: pick(p.institution.short), date: dateOf(p.institution.leftAt) }) }}
+      </p>
+
+      <!-- Αίθουσα: «Είναι προσβάσιμη η αίθουσα;» -->
+      <section v-else-if="isRoom" class="room-q" aria-labelledby="room-q-title">
+        <h2 id="room-q-title">{{ t('place.roomQuestion') }}</h2>
+        <p v-if="p.you.reported" class="callout callout-ok">{{ t('place.youReported') }}</p>
+        <div class="actions room-actions">
+          <button type="button" class="btn btn-big" aria-describedby="room-q-title" :disabled="sending" @click="roomYes">
+            {{ t('place.roomYes') }}
+          </button>
+          <button
+            v-if="inc && !p.you.reported"
+            type="button"
+            class="btn btn-primary btn-big"
+            aria-describedby="room-q-title"
+            :disabled="sending"
+            @click="submit({ kind: 'still_broken' })"
+          >
+            {{ t('place.roomNo') }}
+          </button>
+          <RouterLink v-else-if="!inc" class="btn btn-primary btn-big" aria-describedby="room-q-title" :to="lp(`/p/${p.code}/report/category`)">
+            {{ t('place.roomNo') }}
+          </RouterLink>
+        </div>
+        <p role="status" class="room-thanks">{{ roomThanks }}</p>
+        <p v-if="inc"><RouterLink :to="lp(`/p/${p.code}/report/category`)">{{ t('place.otherProblem') }}</RouterLink></p>
+      </section>
+
+      <template v-else>
+        <p v-if="p.you.reported" class="callout callout-ok">{{ t('place.youReported') }}</p>
+        <div class="actions">
+          <!-- Ένα κύριο κουμπί, πάντα στην ίδια θέση και σε πλήρες πλάτος -->
+          <RouterLink v-if="inc && !p.you.reported" class="btn btn-primary btn-block btn-big" :to="lp(`/p/${p.code}/report`)">
+            {{ t('place.reportAgain') }}
+          </RouterLink>
+          <button
+            v-else-if="!inc && p.recentlyClosed"
+            type="button"
+            class="btn btn-primary btn-block btn-big"
+            :disabled="sending"
+            @click="submit({ kind: 'still_broken' })"
+          >
+            {{ t('place.stillBroken') }}
+          </button>
+          <RouterLink v-else-if="!inc" class="btn btn-primary btn-block btn-big" :to="lp(`/p/${p.code}/report/category`)">
+            {{ t('place.report') }}
+          </RouterLink>
+          <RouterLink v-if="!inc && p.recentlyClosed" class="btn btn-block" :to="lp(`/p/${p.code}/report/category`)">
+            {{ t('place.report') }}
+          </RouterLink>
+          <button v-if="!p.you.confirmedWorks" type="button" class="btn btn-block" :disabled="sending" @click="submit({ kind: 'works' })">
+            {{ t('place.works') }}
+          </button>
+        </div>
+      </template>
+
+      <section aria-labelledby="history-title">
+        <h2 id="history-title">{{ t('place.history') }}</h2>
+        <ol v-if="p.history.length" class="timeline">
+          <li v-for="(e, i) in p.history" :key="i">
+            <time :datetime="e.at">{{ dateTimeOf(e.at) }}</time>
+            {{ t(`place.events.${e.kind}`, { status: e.status ? t(`status.${e.status}.label`) : '' }) }}
+          </li>
+        </ol>
+        <p v-else class="muted">{{ t('place.noHistory') }}</p>
+      </section>
+
+      <p class="qr-link"><RouterLink :to="lp(`/p/${p.code}/qr`)">{{ t('place.qrBroken') }}</RouterLink></p>
+      <p class="muted">{{ p.code }}</p>
+    </template>
+  </PageState>
+</template>
+
+<style scoped>
+.subtitle { margin-top: -0.25rem; }
+.hint-line { margin: -0.25rem 0 0.25rem; font-weight: 600; color: var(--text-2); }
+.room-q h2 { margin-bottom: var(--space-3); }
+.room-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3); }
+.room-thanks:empty { margin: 0; }
+.status-card { margin: 1rem 0; }
+.status-card p:last-child { margin-bottom: 0; }
+.meta li { margin: 0.2rem 0; }
+.note { margin-top: 0.75rem; }
+.qr-link { margin-top: 1.5rem; }
+</style>

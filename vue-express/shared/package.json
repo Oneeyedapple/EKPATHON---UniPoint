@@ -1,0 +1,22 @@
+{
+  "name": "@unipoint/shared",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Κοινές σταθερές, κανόνες κατάστασης και σχήματα Zod για frontend και backend",
+  "exports": {
+    ".": "./index.js",
+    "./constants": "./constants.js",
+    "./validation": "./validation.js",
+    "./status": "./status.js"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}
