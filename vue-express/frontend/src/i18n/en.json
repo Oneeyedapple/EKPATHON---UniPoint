@@ -1061,5 +1061,28 @@
       "home": "Go to home page"
     },
     "viaEmailHint": "With confirmation, no account."
+  },
+  "rel": {
+    "title": "Reliability",
+    "uptime": "of the time with no reported problem, over the last {days} days",
+    "axisStart": "{days} days ago",
+    "axisToday": "today",
+    "problemDays": {
+      "one": "A problem on 1 of {total} days.",
+      "other": "A problem on {n} of {total} days."
+    },
+    "noProblemDays": "No day with a problem in the last {total}.",
+    "tooNew": "Tracked since {date}. The percentage appears after {min} days.",
+    "problems90": "Problems in 90 days",
+    "medianFix": "Typical time to fix",
+    "lastProblem": "Last problem",
+    "lastWorks": "Last confirmed working",
+    "byDay": "Periods with a problem",
+    "dayLine": "{day}: problem for {hours}",
+    "noneInWindow": "No day with a problem in this period.",
+    "how": "How it's calculated: from the first report until the problem is closed. Problems the institution checked and did not find are not counted. “Typical time to fix” is the median of the last 90 days.",
+    "short": "{pct}% problem-free (30 days)",
+    "shortNew": "New place",
+    "periodLine": "{from} – {to}: problem for {time} in total"
   }
 }

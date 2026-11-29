@@ -85,6 +85,8 @@ ON CONFLICT (code) DO UPDATE SET
   name_el = EXCLUDED.name_el, name_en = EXCLUDED.name_en, lat = EXCLUDED.lat, lng = EXCLUDED.lng,
   qr_status = EXCLUDED.qr_status, active = true, listed = EXCLUDED.listed,
   hint_el = EXCLUDED.hint_el, hint_en = EXCLUDED.hint_en;
+-- Τα σημεία «παρακολουθούνται» εδώ και 4 μήνες, ώστε η αξιοπιστία 30 ημερών να έχει νόημα στην επίδειξη.
+UPDATE places SET created_at = now() - interval '120 days';
 
 -- ---------- Λογαριασμοί επίδειξης (χωρίς κωδικό: τον βάζει το npm run seed) ----------
 INSERT INTO staff_users (email, name, role, institution_id)

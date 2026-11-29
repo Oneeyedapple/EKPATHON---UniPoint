@@ -15,6 +15,7 @@ import StatusBadge from '@/components/status/StatusBadge.vue';
 import OfficialTag from '@/components/status/OfficialTag.vue';
 import AppIcon from '@/components/AppIcon.vue';
 import FollowPlace from '@/components/follow/FollowPlace.vue';
+import ReliabilityTile from '@/components/place/ReliabilityTile.vue';
 import { getDraft, saveDraft } from '@/utils/reportDraft';
 
 const route = useRoute();
@@ -179,6 +180,9 @@ function otherAfterFix() {
           </button>
         </div>
       </template>
+
+      <!-- Αξιοπιστία 30 ημερών: για να αποφασίσει κανείς αν θα βασιστεί σε αυτό το σημείο. -->
+      <ReliabilityTile v-if="p.reliability" :rel="p.reliability" />
 
       <!-- Ειδοποιήσεις: μόνο όταν το ίδρυμα συμμετέχει ακόμη. -->
       <FollowPlace v-if="p.institution.active" :code="p.code" :has-problem="Boolean(inc)" />

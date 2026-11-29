@@ -14,6 +14,8 @@ import OfficialTag from '@/components/status/OfficialTag.vue';
 import AppIcon from '@/components/AppIcon.vue';
 
 const route = useRoute();
+const MECHANICAL = ['elevator', 'stairlift', 'escalator'];
+const showRel = (p) => MECHANICAL.includes(p.type) && p.reliability?.uptimePct != null;
 const api = useApi(() => get(`/institutions/${route.params.inst}/${route.params.building}`));
 const b = computed(() => api.data.value);
 const total = computed(() => b.value?.floors.reduce((s, f) => s + f.places.length, 0) ?? 0);
@@ -46,8 +48,10 @@ useLive('place', (d) => {
         <li v-for="p in f.places" :key="p.code" class="place-row">
           <span class="name">
             <AppIcon :name="p.type" />
-            <RouterLink :to="lp(`/p/${p.code}`)" :aria-describedby="`meta-${p.code} status-${p.code}`">{{ pick(p.name) }}</RouterLink>
+            <RouterLink :to="lp(`/p/${p.code}`)" :aria-describedby="`meta-${p.code} status-${p.code}${showRel(p) ? ` rel-${p.code}` : ''}`">{{ pick(p.name) }}</RouterLink>
             <span :id="`meta-${p.code}`" class="muted type"> · <template v-if="p.hint">{{ pick(p.hint) }} · </template>{{ t(`placeTypes.${p.type}`) }}</span>
+            <!-- Μηχανικά σημεία (ανελκυστήρες κ.λπ.): η αξιοπιστία, για σύγκριση μέσα στο ίδιο κτίριο. -->
+            <span v-if="showRel(p)" :id="`rel-${p.code}`" class="muted rel-short"> · {{ t('rel.short', { pct: p.reliability.uptimePct }) }}</span>
           </span>
           <span :id="`status-${p.code}`"><StatusBadge :level="p.level" /></span>
           <OfficialTag v-if="p.incident && p.incident.officialStatus !== 'new'" :status="p.incident.officialStatus" with-label />
@@ -58,6 +62,7 @@ useLive('place', (d) => {
 </template>
 
 <style scoped>
+.rel-short { font-weight: 400; font-variant-numeric: tabular-nums; }
 .name { display: inline-flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
 .type { font-weight: 400; }
 </style>

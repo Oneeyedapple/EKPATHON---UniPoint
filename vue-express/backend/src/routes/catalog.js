@@ -6,6 +6,7 @@ import { publicEvent, publicPlace } from '../services/placeView.js';
 import { config } from '../config.js';
 import { CATEGORIES, REOPEN_WINDOW_DAYS } from '@unipoint/shared/constants';
 import { turnstileEnabled } from '../services/antispam.js';
+import { reliabilityOf, uptimeMany } from '../services/reliability.js';
 
 const r = Router();
 
@@ -73,9 +74,11 @@ r.get(
       );
       if (!b.rowCount) throw new HttpError(404, 'errors.notFound');
     }
+    // Και η αξιοπιστία 30 ημερών κάθε σημείου (π.χ. ποιος από τους δύο ανελκυστήρες χαλάει λιγότερο).
+    const up = await uptimeMany(rows.map((x) => x.id));
     const floors = [];
     for (const row of rows) {
-      const p = publicPlace(row);
+      const p = { ...publicPlace(row), reliability: up.get(row.id) ?? null };
       const key = p.floor ? p.floor.level : null;
       let f = floors.find((x) => x.level === key);
       if (!f) floors.push((f = { level: key, name: p.floor?.name ?? null, places: [] }));
@@ -134,7 +137,7 @@ r.get(
     if (!rows[0] || !rows[0].active) throw new HttpError(404, 'errors.unknownPlace');
     const place = publicPlace(rows[0]);
 
-    const [history, mine, recent] = await Promise.all([
+    const [history, mine, recent, reliability] = await Promise.all([
       pool.query(
         `SELECT e.at, e.kind, e.status, e.note FROM incident_events e
          JOIN incidents i ON i.id = e.incident_id
@@ -156,6 +159,7 @@ r.get(
              ORDER BY closed_at DESC LIMIT 1`,
             [rows[0].id, REOPEN_WINDOW_DAYS],
           ),
+      reliabilityOf(rows[0].id),
     ]);
 
     res.json({
@@ -165,6 +169,7 @@ r.get(
         reported: mine.rows.some((m) => m.kind !== 'works'),
         confirmedWorks: mine.rows.some((m) => m.kind === 'works'),
       },
+      reliability,
       recentlyClosed: recent.rows[0]
         ? { status: recent.rows[0].official_status, at: recent.rows[0].closed_at, category: recent.rows[0].category }
         : null,
