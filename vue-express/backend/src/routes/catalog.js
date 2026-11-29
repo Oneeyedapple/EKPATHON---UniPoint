@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { pool, getSetting } from '../db.js';
 import { ah, HttpError } from '../middleware/http.js';
-import { publicEvent, publicPlace } from '../services/placeView.js';
+import { publicEvent, publicPlace, groupEvents } from '../services/placeView.js';
 import { config } from '../config.js';
 import { CATEGORIES, REOPEN_WINDOW_DAYS } from '@unipoint/shared/constants';
 import { turnstileEnabled } from '../services/antispam.js';
@@ -138,10 +138,13 @@ r.get(
     const place = publicPlace(rows[0]);
 
     const [history, mine, recent, reliability] = await Promise.all([
+      // Ιστορικό = η πορεία του τρέχοντος (ή του τελευταίου) προβλήματος, ΟΛΗ, από την πρώτη αναφορά.
+      // Οι εσωτερικοί έλεγχοι (review) δεν είναι δημόσιοι.
       pool.query(
         `SELECT e.at, e.kind, e.status, e.note FROM incident_events e
-         JOIN incidents i ON i.id = e.incident_id
-         WHERE i.place_id = $1 ORDER BY e.at DESC, e.id DESC LIMIT 5`,
+         WHERE e.incident_id = (SELECT id FROM incidents WHERE place_id = $1 ORDER BY (closed_at IS NULL) DESC, opened_at DESC LIMIT 1)
+           AND e.kind <> 'review'
+         ORDER BY e.at, e.id LIMIT 200`,
         [rows[0].id],
       ),
       place.incident
@@ -164,7 +167,7 @@ r.get(
 
     res.json({
       ...place,
-      history: history.rows.map(publicEvent).reverse(),
+      history: groupEvents(history.rows.map(publicEvent)),
       you: {
         reported: mine.rows.some((m) => m.kind !== 'works'),
         confirmedWorks: mine.rows.some((m) => m.kind === 'works'),

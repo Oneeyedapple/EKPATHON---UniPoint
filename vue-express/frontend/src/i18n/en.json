@@ -209,23 +209,25 @@
     "left": "{institution} left UniPoint on {date}. Reports are no longer forwarded.",
     "recentlyClosed": "The institution marked this “{status}” {time}. If that's not true, press “Still not working”.",
     "events": {
-      "report": "Report",
+      "report": "Problem reported",
       "confirm": "Confirmed by another person",
       "works": "Someone said it works",
       "sent": "Sent to the institution",
-      "status": "{status}",
+      "status": "Institution: “{status}”",
       "note": "New note from the institution",
       "eta": "New estimated fix date",
       "reopen": "Reopened: “Still not working”",
       "expired": "No new report for 72 hours",
-      "review": "Review"
+      "review": "Review",
+      "confirmMany": "{n} confirmations from other people"
     },
     "roomQuestion": "Is the room accessible?",
     "roomYes": "Yes",
     "roomNo": "No",
     "roomThanks": "Thank you for confirming.",
     "otherProblem": "Another problem",
-    "otherProblemAfterFix": "It's a different problem"
+    "otherProblemAfterFix": "It's a different problem",
+    "historyLast": "The last problem at this place."
   },
   "levels": {
     "0": {

@@ -43,3 +43,17 @@ export function publicPlace(r) {
 export function publicEvent(e) {
   return { at: e.at, kind: e.kind, status: e.status, note: e.kind === 'note' ? e.note : e.kind === 'eta' ? e.note : null };
 }
+
+// Συνεχόμενες επιβεβαιώσεις γίνονται ΜΙΑ γραμμή («4 επιβεβαιώσεις, 03:04–03:25»), ώστε το ιστορικό
+// να δείχνει τα ορόσημα (αναφορά → στάλθηκε → απάντηση → αποκατάσταση) και όχι επαναλήψεις.
+export function groupEvents(events) {
+  const out = [];
+  for (const e of events) {
+    const last = out.at(-1);
+    if (e.kind === 'confirm' && last?.kind === 'confirm') {
+      last.count += 1;
+      last.until = e.at;
+    } else out.push(e.kind === 'confirm' ? { ...e, count: 1, until: e.at } : e);
+  }
+  return out;
+}

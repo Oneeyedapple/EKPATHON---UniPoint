@@ -64,6 +64,14 @@ useLive('place', (d) => {
   if (d.place?.code === code()) api.load();
 });
 
+// «28 Νοε, 03:04–03:25» (ίδια μέρα) ή «28 Νοε, 23:50 – 29 Νοε, 00:10».
+function rangeOf(from, to) {
+  const a = dateTimeOf(from);
+  const b = dateTimeOf(to);
+  const sameDay = dateOf(from) === dateOf(to);
+  return sameDay ? `${a}–${timeOf(to)}` : `${a} – ${b}`;
+}
+
 // «Άλλο πρόβλημα» μετά από πρόσφατη διόρθωση: νέα αναφορά, χωρίς να ξαναρωτηθεί «Ίδιο πρόβλημα;».
 const router = useRouter();
 function otherAfterFix() {
@@ -189,10 +197,13 @@ function otherAfterFix() {
 
       <section aria-labelledby="history-title">
         <h2 id="history-title">{{ t('place.history') }}</h2>
+        <!-- Η πορεία του προβλήματος από την πρώτη αναφορά· οι συνεχόμενες επιβεβαιώσεις σε μία γραμμή. -->
+        <p v-if="p.history.length && !inc" class="muted history-sub">{{ t('place.historyLast') }}</p>
         <ol v-if="p.history.length" class="timeline">
           <li v-for="(e, i) in p.history" :key="i">
-            <time :datetime="e.at">{{ dateTimeOf(e.at) }}</time>
-            {{ t(`place.events.${e.kind}`, { status: e.status ? t(`status.${e.status}.label`) : '' }) }}
+            <time :datetime="e.at">{{ e.count > 1 ? rangeOf(e.at, e.until) : dateTimeOf(e.at) }}</time>
+            <template v-if="e.count > 1">{{ t('place.events.confirmMany', { n: e.count }) }}</template>
+            <template v-else>{{ t(`place.events.${e.kind}`, { status: e.status ? t(`status.${e.status}.label`) : '' }) }}</template>
           </li>
         </ol>
         <p v-else class="muted">{{ t('place.noHistory') }}</p>
@@ -206,6 +217,7 @@ function otherAfterFix() {
 
 <style scoped>
 .subtitle { margin-top: -0.25rem; }
+.history-sub { margin: -0.25rem 0 var(--space-3); }
 .hint-line { margin: -0.25rem 0 0.25rem; font-weight: 600; color: var(--text-2); }
 .room-q h2 { margin-bottom: var(--space-3); }
 .room-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3); }
