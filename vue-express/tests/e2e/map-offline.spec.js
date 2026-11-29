@@ -33,3 +33,27 @@ test('υπόμνημα και οδηγίες χάρτη: σαφές κείμεν
   await map.focus();
   expect((await hint.boundingBox()).height).toBeGreaterThan(5); // ορατές με το πληκτρολόγιο
 });
+
+// Το OpenStreetMap μπλοκάρει πλακίδια χωρίς Referer («403 Access blocked»). Η δημόσια έκδοση έχει
+// Referrer-Policy: same-origin· το προσομοιώνουμε και ελέγχουμε ότι τα πλακίδια στέλνουν μόνο τον τομέα.
+test('πλακίδια χάρτη: στέλνουν Referer με τον τομέα μας, παρά το Referrer-Policy: same-origin της σελίδας', async ({ page }) => {
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const m = document.createElement('meta');
+      m.name = 'referrer';
+      m.content = 'same-origin';
+      document.head.prepend(m);
+    });
+  });
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+  const referers = [];
+  await page.route('https://tile.openstreetmap.org/**', (r) => {
+    referers.push(r.request().headers().referer ?? null);
+    return r.fulfill({ status: 200, contentType: 'image/png', body: png });
+  });
+  await page.goto('/map');
+  await expect.poll(() => referers.length, { timeout: 10_000 }).toBeGreaterThan(0);
+  const origin = new URL(page.url()).origin + '/';
+  for (const ref of referers) expect(ref).toBe(origin); // ο τομέας, όχι η διαδρομή /map
+  await expect(page.locator('.leaflet-tile').first()).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+});

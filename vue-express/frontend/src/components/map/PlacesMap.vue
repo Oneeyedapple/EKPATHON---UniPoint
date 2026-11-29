@@ -233,6 +233,9 @@ onMounted(() => {
   new ResetControl().addTo(map);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
+    // Ο κανονισμός του OpenStreetMap θέλει Referer· χωρίς αυτόν δίνει πλακίδια «403 Access blocked».
+    // Η σελίδα έχει Referrer-Policy: same-origin, οπότε μόνο τα πλακίδια στέλνουν τον τομέα μας (όχι τη διαδρομή).
+    referrerPolicy: 'strict-origin-when-cross-origin',
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   })
     .on('tileerror', () => {
