@@ -2,9 +2,9 @@
 // Εργαλεία demo: «Αποστολή σύνοψης τώρα», «Επαναφορά δεδομένων επίδειξης», λωρίδα demo,
 // συσκευή χωρίς όρια, και τα «Εισερχόμενα επίδειξης» (ζωντανά).
 import { onMounted, ref } from 'vue';
-import { get, post, put } from '@/api/client';
+import { get, post } from '@/api/client';
 import { t } from '@/i18n';
-import { useApi, usePageTitle, announce, appConfig, loadConfig } from '@/composables/core';
+import { useApi, usePageTitle, announce } from '@/composables/core';
 import { useLive } from '@/composables/useLive';
 import { dateTimeOf } from '@/utils/format';
 import PageState from '@/components/layout/PageState.vue';
@@ -45,10 +45,6 @@ function reset() {
   confirmReset.value = false;
   run(() => post('/ops/demo/reset'), t('ops.resetDone'));
 }
-const banner = (e) => run(async () => {
-  await put('/ops/demo/banner', { on: e.target.checked });
-  await loadConfig();
-}, t('staff.saved'));
 const allow = () => run(() => post('/ops/demo/allowlist'), t('ops.allowlistDone'));
 </script>
 
@@ -60,7 +56,6 @@ const allow = () => run(() => post('/ops/demo/allowlist'), t('ops.allowlistDone'
     <button type="button" class="btn btn-danger" :disabled="busy" @click="reset">{{ confirmReset ? t('ops.resetConfirm') : t('ops.reset') }}</button>
     <button type="button" class="btn" :disabled="busy" @click="allow">{{ t('ops.allowlist') }}</button>
   </div>
-  <label class="check"><input type="checkbox" role="switch" :checked="appConfig.demoBanner" @change="banner" />{{ t('ops.banner') }}</label>
 
   <h2>{{ t('ops.inbox') }}</h2>
   <PageState :loading="inbox.loading.value && !inbox.data.value" :error="inbox.error.value" :empty="inbox.data.value && !inbox.data.value.length" :empty-text="t('ops.inboxEmpty')" @retry="inbox.load()">

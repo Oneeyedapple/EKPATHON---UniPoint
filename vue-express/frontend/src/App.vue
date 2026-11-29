@@ -112,7 +112,7 @@ watch(
 .skip-link:focus { top: var(--space-2); color: var(--primary-text); }
 .offline-banner { display: flex; gap: 0.6rem; align-items: flex-start; padding: var(--space-3) var(--space-4); background: var(--warn-soft); color: var(--text); border-bottom: 2px solid var(--warn); }
 .offline-banner p { margin: 0; max-width: 72ch; }
-.offline-banner :deep(svg) { flex: none; color: var(--warn); margin-top: 0.15rem; }
+.offline-banner svg { flex: none; color: var(--warn); margin-top: 0.15rem; }
 .skip-taball { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 /* Κείμενο που έγινε στάση του Tab: ίδια, σαφής ένδειξη εστίασης με τα κουμπιά. */
 [data-tabtext]:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }

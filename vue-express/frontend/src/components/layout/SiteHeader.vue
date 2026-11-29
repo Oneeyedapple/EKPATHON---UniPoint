@@ -7,7 +7,6 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { t, locale, lp } from '@/i18n';
-import { appConfig } from '@/composables/core';
 import { activeCount } from '@/composables/useA11ySettings';
 import { useNavItems } from '@/composables/useNavItems';
 import AppIcon from '@/components/AppIcon.vue';
@@ -66,16 +65,12 @@ onBeforeUnmount(() => {
         <span v-if="a11yOn" class="sr-only">{{ t('app.a11yActive', { n: a11yOn }) }}</span>
       </button>
 
-      <!-- 2. Σήμα και ένδειξη demo -->
+      <!-- 2. Σήμα -->
       <div class="brand-wrap">
         <RouterLink :to="lp('/')" class="brand">
           <BrandMark size="2rem" />
           <span class="brand-name">UniPoint</span>
         </RouterLink>
-        <span v-if="appConfig.demoBanner" class="demo-chip" data-testid="demo-chip">
-          <span aria-hidden="true">{{ t('app.demoChip') }}</span>
-          <span class="sr-only">{{ t('app.demoBanner') }}</span>
-        </span>
       </div>
 
       <!-- 3. Ενότητες (μόνο σε υπολογιστή· στο κινητό είναι στην κάτω μπάρα) -->
@@ -161,21 +156,6 @@ onBeforeUnmount(() => {
 }
 .brand:hover { color: var(--text); }
 .brand-name { font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.015em; }
-.demo-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.125rem 0.5rem;
-  border: 1px solid #b45309;
-  border-radius: var(--radius-pill);
-  background: #fffbeb;
-  color: #92400e; /* 6,8:1 σε #fffbeb */
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-:root[data-theme='dark'] .demo-chip { background: #3b2604; color: #fbbf24; border-color: #fbbf24; }
-:root[data-theme='contrast'] .demo-chip { background: #000; color: #fff; border-color: #fff; }
 
 /* ---------- Ενότητες (υπολογιστής) ---------- */
 .main-nav { display: none; }
