@@ -18,3 +18,22 @@ test('κλειστό πρόβλημα: «Το τελευταίο πρόβλημ�
   await expect(items.first()).toContainText('Αναφέρθηκε πρόβλημα');
   await expect(items.last()).toContainText('Το ίδρυμα: «Αποκαταστάθηκε»');
 });
+
+test('κωδικός σημείου: λέει τι είναι (για αναφορά στο τηλέφωνο ή στη θυρωρία)', async ({ page }) => {
+  await page.goto('/p/AUEB-MAIN-ELV-1');
+  await expect(page.locator('.place-code')).toHaveText('Κωδικός σημείου: AUEB-MAIN-ELV-1');
+});
+
+test('επίσημες καταστάσεις σε απλή γλώσσα για το κοινό: όχι «Ελήφθη» ή «Το είδαμε»', async ({ page }) => {
+  await page.goto('/list');
+  await expect(page.getByText('Στάλθηκε στο ίδρυμα').first()).toBeVisible();
+  await expect(page.locator('main').getByText('Ελήφθη', { exact: true })).toHaveCount(0);
+  // Σελίδα σημείου: όχι διπλό «Στάλθηκε» (ετικέτα + γραμμή με ώρα).
+  await page.goto('/p/AUEB-MAIN-ELV-1');
+  await expect(page.locator('.status-tile').getByText(/Στάλθηκε στο ίδρυμα/)).toHaveCount(1);
+  // Ιστορικό κλειστού προβλήματος: «Το ίδρυμα το είδε», όχι «Το είδαμε».
+  await page.goto('/p/EKPA-DI-ELV-A');
+  const sec = page.locator('section:has(#history-title)');
+  await expect(sec.locator('.timeline li').filter({ hasText: /Το ίδρυμα το είδε$/ })).toHaveCount(1);
+  await expect(sec.getByText(/Το είδαμε/)).toHaveCount(0);
+});

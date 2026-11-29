@@ -21,3 +21,15 @@ test('πλακίδια που φορτώνουν: κανένα μήνυμα', as
   await expect(page.locator('.map-offline')).toHaveCount(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test('υπόμνημα και οδηγίες χάρτη: σαφές κείμενο, οδηγίες μόνο με το πληκτρολόγιο και στον αναγνώστη οθόνης', async ({ page }) => {
+  await page.route('https://tile.openstreetmap.org/**', (r) => r.abort());
+  await page.goto('/map');
+  await expect(page.locator('.legend-official')).toHaveText(/Σε εξέλιξη\s*= απάντηση του ιδρύματος/);
+  const map = page.locator('.leaflet-container');
+  await expect(map).toHaveAccessibleDescription(/Βέλη: μετακίνηση · Tab: τα σημεία/);
+  const hint = page.locator('#map-hint');
+  expect((await hint.boundingBox()).height).toBeLessThanOrEqual(1); // κρυφές για το ποντίκι
+  await map.focus();
+  expect((await hint.boundingBox()).height).toBeGreaterThan(5); // ορατές με το πληκτρολόγιο
+});

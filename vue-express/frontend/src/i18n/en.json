@@ -234,7 +234,8 @@
     "roomThanks": "Thank you for confirming.",
     "otherProblem": "Another problem",
     "otherProblemAfterFix": "It's a different problem",
-    "historyLast": "The last problem at this place."
+    "historyLast": "The last problem at this place.",
+    "codeLabel": "Place code"
   },
   "levels": {
     "0": {
@@ -261,11 +262,13 @@
     },
     "received": {
       "label": "Received",
-      "help": "The report was sent to the institution."
+      "help": "The report was sent to the institution.",
+      "public": "Sent to institution"
     },
     "seen": {
       "label": "Seen",
-      "help": "The institution opened the report."
+      "help": "The institution opened the report.",
+      "public": "Seen by institution"
     },
     "under_review": {
       "label": "Under review",
@@ -469,14 +472,15 @@
     "placePage": "Place page: {place}",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
-    "keyboardHint": "Drag or use the arrow keys to move. Tab moves between places, Enter shows details, Esc closes. Every place is also in the list.",
+    "keyboardHint": "Arrows: move · Tab: the places · Enter: details · Esc: close.",
     "institutionPage": "Institution page: {institution}",
     "pinInstitution": "{institution}. {level}",
     "resetView": "Reset view",
     "scopeLabel": "What the map shows",
     "campusScopeShort": "NKUA Informatics",
     "tilesDown": "The map needs an internet connection to show the streets. The same information is in the list.",
-    "tilesDownList": "See the list"
+    "tilesDownList": "See the list",
+    "legendOfficial": "the institution's response"
   },
   "list": {
     "title": "List of open problems",

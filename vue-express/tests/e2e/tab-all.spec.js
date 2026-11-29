@@ -45,7 +45,7 @@ test('λίστα: ετικέτες φίλτρων, ίδρυμα, κτίριο, �
   await tabUntil(page, 'Κεντρικό κτίριο, Πατησίων 76');
   await tabUntil(page, /^Ράμπα · ανοιχτό εδώ και/);
   await tabUntil(page, 'Αναφέρθηκε πρόβλημα');
-  await tabUntil(page, /Ελήφθη$/);
+  await tabUntil(page, /Στάλθηκε στο ίδρυμα$/);
 });
 
 test('βοήθεια: βήματα και ανοιχτή απάντηση «Συχνών ερωτήσεων» με Tab', async ({ page }) => {

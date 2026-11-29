@@ -245,6 +245,7 @@ onMounted(() => {
     })
     .addTo(map);
   map.getContainer().setAttribute('aria-label', t('map.title'));
+  map.getContainer().setAttribute('aria-describedby', 'map-hint');
   // Σύνδεσμοι μέσα στα popups: πλοήγηση χωρίς ανανέωση σελίδας.
   map.getContainer().addEventListener('click', (e) => {
     const a = e.target.closest('a[data-internal]');
@@ -273,12 +274,15 @@ watch(() => [props.places, props.institutions], render);
         <RouterLink v-if="listTo" :to="listTo">{{ t('map.tilesDownList') }}</RouterLink>
       </span>
     </p>
-    <p class="hint map-hint">{{ t('map.keyboardHint') }}</p>
+    <!-- Οδηγίες πληκτρολογίου: τις ακούει ο αναγνώστης οθόνης όταν εστιάζει στον χάρτη (aria-describedby)
+         και τις βλέπει όποιος μπαίνει στον χάρτη με το πληκτρολόγιο· για το ποντίκι δεν χρειάζονται. -->
+    <p id="map-hint" class="hint map-hint">{{ t('map.keyboardHint') }}</p>
   </div>
 </template>
 
 <style>
 .map-wrap { position: relative; }
+.map-wrap:not(:focus-within) .map-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .map-offline { position: absolute; z-index: 500; top: var(--space-3); left: 50%; transform: translateX(-50%); width: min(92%, 34rem); display: flex; gap: 0.5rem; align-items: flex-start; margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface); color: var(--text); border: 2px solid var(--warn); box-shadow: var(--shadow-md, 0 4px 16px rgb(0 0 0 / 0.12)); }
 .map-offline svg { flex: none; color: var(--warn); margin-top: 0.15rem; }
 .map {

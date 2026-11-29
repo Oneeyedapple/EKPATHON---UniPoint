@@ -16,7 +16,7 @@ import AppIcon from '@/components/AppIcon.vue';
       </li>
       <li class="legend-official">
         <span class="tag">{{ t('status.in_progress.label') }}</span>
-        <span class="legend-label">= {{ t('place.officialLabel') }}</span>
+        <span class="legend-label">= {{ t('map.legendOfficial') }}</span>
       </li>
     </ul>
   </section>

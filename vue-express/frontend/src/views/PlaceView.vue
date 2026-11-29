@@ -17,6 +17,7 @@ import AppIcon from '@/components/AppIcon.vue';
 import FollowPlace from '@/components/follow/FollowPlace.vue';
 import ReliabilityTile from '@/components/place/ReliabilityTile.vue';
 import { getDraft, saveDraft } from '@/utils/reportDraft';
+import { PUBLIC_STATUS } from '@/utils/statusText';
 import LiveStatus from '@/components/layout/LiveStatus.vue';
 
 const route = useRoute();
@@ -114,10 +115,11 @@ function otherAfterFix() {
         <p><span id="point-status"><StatusBadge :level="p.level" /></span></p>
         <p>{{ levelHelp }}</p>
         <template v-if="inc">
-          <p v-if="inc.officialStatus !== 'new'">
+          <!-- «Στάλθηκε στο ίδρυμα» το λέει ήδη η γραμμή με την ώρα παρακάτω· όχι δύο φορές. -->
+          <p v-if="inc.officialStatus !== 'new' && inc.officialStatus !== 'received'">
             <OfficialTag :status="inc.officialStatus" with-label />
           </p>
-          <p v-else class="muted">{{ t('status.new.help') }}</p>
+          <p v-else-if="inc.officialStatus === 'new'" class="muted">{{ t('status.new.help') }}</p>
           <ul class="plain meta">
             <li v-if="inc.sentAt">{{ t('place.sentTo', { time: timeOf(inc.sentAt) }) }}</li>
             <li v-if="inc.eta">{{ t('place.eta', { date: dateOf(inc.eta) }) }}</li>
@@ -205,6 +207,7 @@ function otherAfterFix() {
           <li v-for="(e, i) in p.history" :key="i">
             <time :datetime="e.at">{{ e.count > 1 ? rangeOf(e.at, e.until) : dateTimeOf(e.at) }}</time>
             <template v-if="e.count > 1">{{ t('place.events.confirmMany', { n: e.count }) }}</template>
+            <template v-else-if="e.kind === 'status' && PUBLIC_STATUS.includes(e.status)">{{ t(`status.${e.status}.public`) }}</template>
             <template v-else>{{ t(`place.events.${e.kind}`, { status: e.status ? t(`status.${e.status}.label`) : '' }) }}</template>
           </li>
         </ol>
@@ -212,13 +215,15 @@ function otherAfterFix() {
       </section>
 
       <p class="qr-link"><RouterLink :to="lp(`/p/${p.code}/qr`)">{{ t('place.qrBroken') }}</RouterLink></p>
-      <p class="muted">{{ p.code }}</p>
+      <!-- Ο κωδικός χρησιμεύει όταν κάποιος αναφέρει τηλεφωνικά ή στη θυρωρία· γι' αυτό λέει τι είναι. -->
+      <p class="muted place-code">{{ t('place.codeLabel') }}: <span class="code-value">{{ p.code }}</span></p>
     </template>
   </PageState>
 </template>
 
 <style scoped>
 .subtitle { margin-top: -0.25rem; }
+.code-value { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; font-weight: 600; }
 .history-sub { margin: -0.25rem 0 var(--space-3); }
 .hint-line { margin: -0.25rem 0 0.25rem; font-weight: 600; color: var(--text-2); }
 .room-q h2 { margin-bottom: var(--space-3); }
