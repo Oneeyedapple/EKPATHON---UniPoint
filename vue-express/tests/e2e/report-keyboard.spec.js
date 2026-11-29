@@ -29,11 +29,11 @@ test('αναφορά με πληκτρολόγιο: σημείο → κατηγ�
   await page.goto(`/p/${code}`);
   await expect(page.locator('h1')).toBeVisible();
 
-  // Πρώτο στοιχείο εστίασης: «Μετάβαση στο περιεχόμενο», μετά «Tab σε όλο το κείμενο», μετά «Προσβασιμότητα».
+  // Πρώτο στοιχείο εστίασης: «Μετάβαση στο περιεχόμενο», μετά «Απενεργοποίηση: Tab σε όλο το κείμενο» (ενεργό από την αρχή), μετά «Προσβασιμότητα».
   await page.keyboard.press('Tab');
   await expect(page.locator(':focus')).toHaveText('Μετάβαση στο περιεχόμενο');
   await page.keyboard.press('Tab');
-  await expect(page.locator(':focus')).toHaveText('Ενεργοποίηση: Tab σε όλο το κείμενο');
+  await expect(page.locator(':focus')).toHaveText('Απενεργοποίηση: Tab σε όλο το κείμενο');
   await page.keyboard.press('Tab');
   await expect(page.locator(':focus')).toContainText('Προσβασιμότητα');
 

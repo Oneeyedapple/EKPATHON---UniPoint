@@ -26,7 +26,7 @@ export const DEFAULTS = Object.freeze({
   tooltips: false,
   focus: false, // ενισχυμένη ένδειξη εστίασης
   speakOnFocus: false, // «αναγνώστης οθόνης»: διαβάζει ό,τι εστιάζεις/πατάς
-  tabAll: false, // Tab σε όλο το κείμενο (όχι μόνο σε κουμπιά και συνδέσμους)
+  tabAll: true, // Tab σε όλο το κείμενο (όχι μόνο σε κουμπιά και συνδέσμους)· ενεργό από την αρχή, απενεργοποιείται από το 2ο Tab ή το πάνελ
   speechRate: 1, // 0.75 | 1 | 1.25
   listOnly: false, // μόνο λίστα, χωρίς χάρτη
 });
@@ -64,7 +64,7 @@ export const a11y = reactive(read());
 const mq = (q) => window.matchMedia?.(q).matches;
 
 // Ιδιότητες που γράφονται ως data-a11y-<όνομα> όταν διαφέρουν από την προεπιλογή.
-const ATTRS = ['smartContrast', 'textSpacing', 'lineHeight', 'align', 'saturation', 'links', 'hideImages', 'dyslexia', 'cursor', 'focus', 'listOnly', 'tabAll'];
+const ATTRS = ['smartContrast', 'textSpacing', 'lineHeight', 'align', 'saturation', 'links', 'hideImages', 'dyslexia', 'cursor', 'focus', 'listOnly'];
 const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
 export function apply() {
@@ -80,6 +80,9 @@ export function apply() {
     if (v === DEFAULTS[k] || v === false) d.removeAttribute(attr);
     else d.setAttribute(attr, v === true ? 'on' : String(v));
   }
+  // «Tab σε όλο το κείμενο» είναι ενεργό από προεπιλογή, οπότε η ένδειξη γράφεται όποτε είναι ενεργό.
+  if (a11y.tabAll) d.setAttribute('data-a11y-tab-all', 'on');
+  else d.removeAttribute('data-a11y-tab-all');
   // Αναστροφή χρωμάτων και κορεσμός: ένα κοινό filter στο <html>.
   const filters = [];
   if (theme === 'invert') filters.push('invert(1) hue-rotate(180deg)');

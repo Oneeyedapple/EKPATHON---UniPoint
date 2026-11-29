@@ -31,13 +31,14 @@
         if (s.underline) s.links = true;
         if (s.spacing && !s.lineHeight) s.lineHeight = 1;
         var defs = { smartContrast: false, textSpacing: 0, lineHeight: 0, align: 'auto', saturation: 'normal', links: false,
-          hideImages: false, dyslexia: false, cursor: 'normal', focus: false, listOnly: false, tabAll: false };
+          hideImages: false, dyslexia: false, cursor: 'normal', focus: false, listOnly: false };
         for (var k in defs) {
           var v = s[k];
           if (v !== undefined && v !== defs[k] && v !== false) {
             d.setAttribute('data-a11y-' + k.replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }), v === true ? 'on' : String(v));
           }
         }
+        if (s.tabAll !== false) d.setAttribute('data-a11y-tab-all', 'on'); // ενεργό από προεπιλογή
         var f = [];
         if (theme === 'invert') f.push('invert(1) hue-rotate(180deg)');
         if (s.saturation === 'low') f.push('saturate(0.5)');
