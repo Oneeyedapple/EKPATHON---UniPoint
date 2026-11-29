@@ -16,6 +16,7 @@ import staffAuthRoutes from './routes/staff/auth.js';
 import staffPanelRoutes from './routes/staff/panel.js';
 import opsRoutes from './routes/ops.js';
 import jobRoutes from './routes/jobs.js';
+import followRoutes, { followOneClick } from './routes/follows.js';
 
 export function createApp() {
   const app = express();
@@ -40,6 +41,7 @@ export function createApp() {
 
   const api = express.Router();
   api.use(jobRoutes); // με Bearer token, χωρίς cookies/κεφαλίδα εφαρμογής
+  api.use(followOneClick); // RFC 8058: διακοπή με ένα κλικ από το πρόγραμμα email
   api.use(requireAppHeader);
   api.use(device);
   api.use(attachUser);
@@ -47,6 +49,7 @@ export function createApp() {
   api.get('/events', sseHandler('public'));
   api.use(catalogRoutes);
   api.use(reportRoutes);
+  api.use(followRoutes);
   api.use(actionRoutes);
 
   api.use('/staff', staffAuthRoutes);

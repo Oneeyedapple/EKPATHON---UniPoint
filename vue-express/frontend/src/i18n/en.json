@@ -19,7 +19,7 @@
       "one": "{n} setting active",
       "other": "{n} settings active"
     },
-    "footerTagline": "Real-time reports and updates on the accessibility of university spaces.",
+    "footerTagline": "Real-time accessibility reports.",
     "footerNav": "Footer links"
   },
   "nav": {
@@ -59,11 +59,11 @@
     "call": "Call {number}"
   },
   "home": {
-    "title": "Report an accessibility problem",
-    "lead": "Scan the QR code or choose a place. Reporting takes 3 taps and needs no account.",
+    "title": "Spotted a barrier? Say it.",
+    "lead": "Scan the QR or find the place. Three taps, no account.",
     "qrHintStrong": "See a UniPoint QR code?",
     "qrHint": "Scan it with your phone camera and the place page opens straight away.",
-    "institutions": "Choose an institution",
+    "institutions": "Institutions",
     "openProblems": {
       "zero": "No open problems",
       "one": "1 open problem",
@@ -125,8 +125,38 @@
     "recentTitle": "Recent reports",
     "recentLead": "Places with an open problem right now. This list updates by itself.",
     "recentAll": "All open problems",
-    "recentEmpty": "No open problems right now",
-    "recentEmptyText": "Every place we monitor is working, according to reports."
+    "recentEmpty": "Everything works",
+    "recentEmptyText": "Every place we monitor is working, according to reports.",
+    "metricBuildings": {
+      "one": "building",
+      "other": "buildings"
+    },
+    "metricPlaces": {
+      "one": "place",
+      "other": "places"
+    },
+    "metricOpen": {
+      "one": "open",
+      "other": "open"
+    },
+    "healthText": "{ok} of {total} places with no reported problem",
+    "pageTitle": "Accessibility reports",
+    "liveTitle": "Now",
+    "liveAll": "All",
+    "liveTotals": "{places} places · {institutions} institutions",
+    "qrTitle": "See a QR code?",
+    "qrText": "Scan it with your camera. The place opens.",
+    "stepsShort": [
+      "Scan",
+      "Pick the problem",
+      "Everyone is informed"
+    ],
+    "healthShort": "{ok}/{total} places working",
+    "liveChanged": {
+      "one": "Update: 1 open problem now.",
+      "other": "Update: {n} open problems now.",
+      "zero": "Update: no open problems now."
+    }
   },
   "emergency": {
     "short": "Is someone in danger or are you trapped?",
@@ -150,7 +180,11 @@
       "other": "{n} places"
     },
     "emptyBuilding": "There are no places in this building yet.",
-    "typeLabel": "Place type: {type}"
+    "typeLabel": "Place type: {type}",
+    "buildingsCount": {
+      "one": "1 building",
+      "other": "{n} buildings"
+    }
   },
   "place": {
     "lastReport": "Last report: {time}",
@@ -408,15 +442,19 @@
     "placePage": "Place page: {place}",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
-    "keyboardHint": "With a keyboard: Tab moves between places, Enter shows details, Esc closes, + and − zoom.",
+    "keyboardHint": "Drag or use the arrow keys to move. Tab moves between places, Enter shows details, Esc closes. Every place is also in the list.",
     "institutionPage": "Institution page: {institution}",
-    "pinInstitution": "{institution}. {level}"
+    "pinInstitution": "{institution}. {level}",
+    "resetView": "Reset view",
+    "scopeLabel": "What the map shows",
+    "campusScopeShort": "NKUA Informatics"
   },
   "list": {
     "title": "List of open problems",
     "empty": "There is no reported problem with these filters.",
     "emptyBuilding": "There are no open reports in this building.",
-    "allPlaces": "All places"
+    "allPlaces": "All places",
+    "lead": "Newest first. Updates by itself."
   },
   "index": {
     "title": "Responsiveness Index",
@@ -446,7 +484,43 @@
     "departedOn": "{institution}, on {date}",
     "noData": "—",
     "sortedAsc": "ascending",
-    "sortedDesc": "descending"
+    "sortedDesc": "descending",
+    "howShow": "See how we measure",
+    "lead": "How fast institutions respond and repair, over the last 90 days.",
+    "rankWithin72": "Fixed within 72 hours",
+    "rankFirst": "Median time to first response",
+    "allData": "All figures",
+    "higherBetter": "Higher is better",
+    "lowerBetter": "Lower is better",
+    "colsShort": {
+      "institution": "Institution",
+      "places": "Places",
+      "open": "Open",
+      "firstResponse": "First response",
+      "noResponse": "No response",
+      "resolution": "Fix time",
+      "within72": "Fixed in 72h",
+      "reopens": "Reopened"
+    },
+    "colsDef": {
+      "places": "how many of the institution's places are tracked.",
+      "open": "problems not fixed yet.",
+      "firstResponse": "median time from sending to the institution until the first staff action.",
+      "noResponse": "share of problems that were sent and got no response.",
+      "resolution": "median time from the first report until “Fixed”.",
+      "within72": "share of problems fixed within 3 days.",
+      "reopens": "how many times someone said “Still not working” after “Fixed”."
+    },
+    "defsShow": "What each column means",
+    "sortLabel": "Sort by",
+    "sortPresets": {
+      "institution": "Institution (A–Z)",
+      "within72": "Most fixed within 72h",
+      "firstResponse": "Fastest first response",
+      "resolution": "Fastest fix",
+      "noResponse": "Fewest with no response",
+      "open": "Most open"
+    }
   },
   "help": {
     "title": "Help",
@@ -479,7 +553,26 @@
       }
     ],
     "contact": "Contact",
-    "contactText": "For anything else, write to us at"
+    "contactText": "For anything else:",
+    "lead": "Everything you need, in one minute.",
+    "stepsShort": [
+      {
+        "title": "Find the place",
+        "text": "Scan the QR or search for it."
+      },
+      {
+        "title": "Report",
+        "text": "Three taps, no account."
+      },
+      {
+        "title": "Everyone is informed",
+        "text": "On the map at once, the institution within 15 minutes."
+      },
+      {
+        "title": "Follow up",
+        "text": "Progress shows on the place page."
+      }
+    ]
   },
   "a11y": {
     "button": "Accessibility",
@@ -635,11 +728,15 @@
     "sections": [
       {
         "h": "What we collect",
-        "p": "The place, category, options and optional text of the report, and the time. We don't ask for your name, email or location."
+        "p": "The place, category, options and optional text of the report, and the time. We don't ask for your name or location. Email only if you ask for alerts."
       },
       {
         "h": "Report cookie",
         "p": "One anonymous, necessary cookie (up_dev) so the same device doesn't count twice for the same problem. Only a cryptographic fingerprint of it is stored. We use no tracking or analytics cookies."
+      },
+      {
+        "h": "Alerts (optional)",
+        "p": "If you ask for alerts about a place, we keep your email or your browser's push subscription only for that. Email alerts start only after you press the confirmation link; otherwise the address is deleted within 48 hours. Stopping takes one click and deletes the data at once. All alerts end after 12 months. Push alert content is encrypted."
       },
       {
         "h": "Abuse protection",
@@ -884,10 +981,65 @@
       "one": "There is 1 error",
       "other": "There are {n} errors"
     },
-    "descriptionRequired": "Describe the problem before sending."
+    "descriptionRequired": "Describe the problem before sending.",
+    "followGone": "This link no longer works.",
+    "pushUnavailable": "Device alerts are not available. Choose email.",
+    "emailRequired": "Enter your email."
   },
   "notFound": {
     "title": "Page not found",
     "text": "The link may be old. Start from the home page."
+  },
+  "follow": {
+    "title": "Alerts",
+    "leadOpen": "Find out as soon as it works again, without checking back.",
+    "leadOk": "Find out if it breaks, before you head there.",
+    "start": "Alert me",
+    "how": "Where should alerts go?",
+    "viaEmail": "To my email",
+    "viaPush": "To this device",
+    "pushHint": "Your browser will ask for permission.",
+    "pushIos": "On iPhone and iPad, alerts work after you add UniPoint to your Home Screen (Share → Add to Home Screen).",
+    "howLong": "For how long?",
+    "untilFixed": "Until it works again",
+    "untilFixedHint": "Then they stop by themselves.",
+    "all": "For every change",
+    "allHint": "When it breaks, when the institution responds, when it's fixed. For 12 months.",
+    "email": "Email",
+    "emailHint": "Only for these alerts. Every email has a one-click stop link.",
+    "submit": "Turn on alerts",
+    "cancel": "Cancel",
+    "sending": "Turning on alerts…",
+    "sentTitle": "Almost done",
+    "sentText": "We emailed {email}. Press “Yes, send me alerts” within 48 hours to start.",
+    "sentSpam": "Can't see it? Check your spam folder.",
+    "pushOnTitle": "Alerts are on",
+    "pushOnText": "You will get alerts on this device.",
+    "pushOnUntilFixed": "You will get alerts on this device until it works again.",
+    "stop": "Stop",
+    "stopped": "Alerts stopped.",
+    "denied": "Notifications are blocked for this site. Allow them in your browser settings, or choose email.",
+    "privacy": "How we use your email",
+    "manage": {
+      "pageTitle": "Alerts",
+      "confirmTitle": "Confirm your alerts",
+      "activeTitle": "Your alerts",
+      "for": "For",
+      "to": "To",
+      "until": "End on",
+      "whatUntilFixed": "We will email you when the institution responds and when it works again. Then they stop by themselves.",
+      "whatAll": "We will email you when a problem is reported, when the institution responds and when it works again.",
+      "confirm": "Yes, send me alerts",
+      "decline": "No, delete my address",
+      "confirmed": "Done. Your alerts have started.",
+      "openPlace": "Open place",
+      "stop": "Stop alerts",
+      "stoppedTitle": "Alerts stopped",
+      "stoppedText": "We deleted your address. You will get nothing else.",
+      "goneTitle": "No active alerts",
+      "goneText": "This link no longer works: the alerts have already stopped or expired.",
+      "home": "Go to home page"
+    },
+    "viaEmailHint": "With confirmation, no account."
   }
 }

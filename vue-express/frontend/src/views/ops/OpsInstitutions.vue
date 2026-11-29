@@ -4,6 +4,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { PLACE_TYPES } from '@unipoint/shared/constants';
 import { get, post, patch } from '@/api/client';
 import { t, pick } from '@/i18n';
+import UiSelect from '@/components/ui/UiSelect.vue';
 import { useApi, usePageTitle, announce } from '@/composables/core';
 import { dateOf } from '@/utils/format';
 import PageState from '@/components/layout/PageState.vue';
@@ -102,26 +103,21 @@ function edit(b, p) {
       <h2 class="first">{{ t('ops.addPlace') }}</h2>
       <form class="grid-form" @submit.prevent="savePlace">
         <div><label for="pl-code">Code</label><input id="pl-code" v-model="form.code" type="text" required autocapitalize="characters" /></div>
-        <div>
-          <label for="pl-b">{{ t('staff.building') }}</label>
-          <select id="pl-b" v-model="form.buildingId" required>
-            <option value="" disabled>—</option>
-            <option v-for="b in buildings" :key="b.id" :value="b.id">{{ b.inst }} · {{ pick(b.name) }}</option>
-          </select>
-        </div>
-        <div>
-          <label for="pl-f">{{ t('catalog.floors') }}</label>
-          <select id="pl-f" v-model="form.floorId">
-            <option value="">{{ t('catalog.noFloor') }}</option>
-            <option v-for="f in floors" :key="f.id" :value="f.id">{{ pick(f.name) }}</option>
-          </select>
-        </div>
-        <div>
-          <label for="pl-t">{{ t('staff.cols.category') }}</label>
-          <select id="pl-t" v-model="form.type">
-            <option v-for="x in PLACE_TYPES" :key="x" :value="x">{{ t(`placeTypes.${x}`) }}</option>
-          </select>
-        </div>
+        <UiSelect
+          id="pl-b"
+          v-model="form.buildingId"
+          required
+          :label="t('staff.building')"
+          placeholder="—"
+          :options="[{ value: '', label: '—', disabled: true }, ...buildings.map((b) => ({ value: b.id, label: `${b.inst} · ${pick(b.name)}` }))]"
+        />
+        <UiSelect
+          id="pl-f"
+          v-model="form.floorId"
+          :label="t('catalog.floors')"
+          :options="[{ value: '', label: t('catalog.noFloor') }, ...floors.map((f) => ({ value: f.id, label: pick(f.name) }))]"
+        />
+        <UiSelect id="pl-t" v-model="form.type" :label="t('staff.cols.category')" :options="PLACE_TYPES.map((x) => ({ value: x, label: t(`placeTypes.${x}`) }))" />
         <div><label for="pl-el">Όνομα (ΕΛ)</label><input id="pl-el" v-model="form.nameEl" type="text" required lang="el" /></div>
         <div><label for="pl-en">Name (EN)</label><input id="pl-en" v-model="form.nameEn" type="text" required lang="en" /></div>
         <div><label for="pl-lat">Lat</label><input id="pl-lat" v-model="form.lat" type="text" inputmode="decimal" /></div>

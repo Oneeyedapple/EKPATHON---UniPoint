@@ -4,7 +4,7 @@
 //  · Tablet/κινητό: μία γραμμή (Προσβασιμότητα · σήμα · γλώσσα)· οι ενότητες πάνε στην κάτω μπάρα.
 // Σειρά εστίασης (προδιαγραφή): «Μετάβαση στο περιεχόμενο» → «Προσβασιμότητα» → υπόλοιπα,
 // και η οπτική σειρά ταιριάζει με τη σειρά εστίασης (αριστερά προς δεξιά).
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { t, locale, lp } from '@/i18n';
 import { appConfig } from '@/composables/core';
@@ -27,10 +27,36 @@ const otherLangPath = computed(() => {
 });
 const otherLang = computed(() => (locale.value === 'en' ? 'el' : 'en'));
 const a11yOn = computed(() => activeCount());
+
+// Υπολογιστής: η κεφαλίδα μένει στην κορυφή όταν κυλάμε. Η σελίδα ξέρει το ύψος της
+// (--sticky-header-h → scroll-padding-top), ώστε ό,τι παίρνει εστίαση να μην κρύβεται από κάτω
+// (WCAG 2.4.11). Μικρή σκιά μόλις αρχίσει η κύλιση.
+const header = ref(null);
+const scrolled = ref(false);
+let ro = null;
+const measure = () => {
+  const sticky = header.value && getComputedStyle(header.value).position === 'sticky';
+  document.documentElement.style.setProperty('--sticky-header-h', sticky ? `${header.value.offsetHeight}px` : '0px');
+};
+const onScroll = () => (scrolled.value = window.scrollY > 4);
+onMounted(() => {
+  ro = new ResizeObserver(measure);
+  ro.observe(header.value);
+  window.addEventListener('resize', measure);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  measure();
+  onScroll();
+});
+onBeforeUnmount(() => {
+  ro?.disconnect();
+  window.removeEventListener('resize', measure);
+  window.removeEventListener('scroll', onScroll);
+  document.documentElement.style.removeProperty('--sticky-header-h');
+});
 </script>
 
 <template>
-  <header class="site-header">
+  <header ref="header" class="site-header" :class="{ 'is-scrolled': scrolled }">
     <div class="shell-width header-row">
       <!-- 1. Προσβασιμότητα (πρώτο μετά το skip link) -->
       <button type="button" class="hdr-btn hdr-a11y" @click="$emit('open-a11y', $event)">
@@ -180,8 +206,19 @@ const a11yOn = computed(() => activeCount());
   background: var(--primary);
 }
 
-/* Υπολογιστής: πλήρης κεφαλίδα σε μία γραμμή */
+/* Υπολογιστής: πλήρης κεφαλίδα σε μία γραμμή, σταθερή στην κορυφή */
 @media (min-width: 64rem) {
+  .site-header {
+    position: sticky;
+    top: 0;
+    background: rgb(255 255 255 / 0.86);
+    -webkit-backdrop-filter: saturate(160%) blur(12px);
+    backdrop-filter: saturate(160%) blur(12px);
+    transition: box-shadow var(--dur) var(--ease);
+  }
+  .site-header.is-scrolled { box-shadow: 0 1px 0 var(--border-soft), 0 8px 24px -16px rgb(15 23 42 / 0.25); }
+  :root[data-theme='dark'] .site-header { background: rgb(17 26 46 / 0.86); }
+  :root[data-theme='contrast'] .site-header { background: #000; backdrop-filter: none; }
   .header-row { flex-wrap: nowrap; }
   .brand-wrap { padding-left: var(--space-3); border-left: 1px solid var(--border-soft); }
   .main-nav { display: block; margin-inline: auto; }

@@ -13,7 +13,7 @@ function getTransport() {
 }
 
 /**
- * @param {{kind:string, to:string, cc?:string[], subject:string, html:string, text:string, institutionId?:string}} mail
+ * @param {{kind:string, to:string, cc?:string[], subject:string, html:string, text:string, institutionId?:string, headers?:Record<string,string>}} mail
  * @param {import('pg').PoolClient} [client]
  */
 export async function sendMail(mail, client = pool) {
@@ -29,6 +29,7 @@ export async function sendMail(mail, client = pool) {
         subject: mail.subject,
         html: mail.html,
         text: mail.text,
+        headers: mail.headers,
       });
       delivered = true;
     } catch (err) {
@@ -56,9 +57,9 @@ export const athens = (d, opts = {}) =>
   new Date(d).toLocaleString('el-GR', { timeZone: 'Europe/Athens', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...opts });
 
 // Κοινό σκελετό HTML για όλα τα email: σημασιολογικό, χωρίς εικόνες, αναγνώσιμο από αναγνώστες οθόνης.
-export function layout(title, bodyHtml, footerHtml = '') {
+export function layout(title, bodyHtml, footerHtml = '', lang = 'el') {
   return `<!doctype html>
-<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<html lang="${lang === 'en' ? 'en' : 'el'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>${esc(title)}</title></head>
 <body style="margin:0;padding:24px;background:#f3f4f6;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.5;color:#111827">
 <main style="max-width:640px;margin:0 auto;background:#fff;border-radius:12px;padding:24px">

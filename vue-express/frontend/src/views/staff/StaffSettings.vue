@@ -7,6 +7,7 @@ import { t, pick } from '@/i18n';
 import { useApi, usePageTitle, announce } from '@/composables/core';
 import { staff } from '@/composables/useStaff';
 import PageState from '@/components/layout/PageState.vue';
+import UiSelect from '@/components/ui/UiSelect.vue';
 
 usePageTitle(() => t('staff.settings'));
 const isOps = staff.me?.role === 'ops';
@@ -64,11 +65,13 @@ const testEmail = () => run(async () => (await post(`/staff/settings/test-email$
   <h1>{{ t('staff.settings') }}</h1>
 
   <div v-if="isOps" class="field narrow">
-    <label for="inst">{{ t('staff.chooseInstitution') }}</label>
-    <select id="inst" v-model="instSlug">
-      <option value="" disabled>—</option>
-      <option v-for="i in institutions.data.value || []" :key="i.slug" :value="i.slug">{{ pick(i.short) }}</option>
-    </select>
+    <UiSelect
+      id="inst"
+      v-model="instSlug"
+      :label="t('staff.chooseInstitution')"
+      placeholder="—"
+      :options="[{ value: '', label: '—', disabled: true }, ...(institutions.data.value || []).map((i) => ({ value: i.slug, label: pick(i.short) }))]"
+    />
   </div>
 
   <p v-if="msg" class="callout callout-ok" role="status">{{ msg }}</p>
@@ -136,12 +139,7 @@ const testEmail = () => run(async () => (await post(`/staff/settings/test-email$
         <form class="row form-row" @submit.prevent="sendInvite">
           <div class="grow"><label for="iv-name">{{ t('staff.name') }}</label><input id="iv-name" v-model="invite.name" type="text" autocomplete="off" required /></div>
           <div class="grow"><label for="iv-email">{{ t('staff.email') }}</label><input id="iv-email" v-model="invite.email" type="email" autocomplete="off" required /></div>
-          <div>
-            <label for="iv-role">{{ t('staff.role') }}</label>
-            <select id="iv-role" v-model="invite.role">
-              <option v-for="r in STAFF_ROLES" :key="r" :value="r">{{ t(`staff.roles.${r}`) }}</option>
-            </select>
-          </div>
+          <UiSelect id="iv-role" v-model="invite.role" :label="t('staff.role')" :options="STAFF_ROLES.map((r) => ({ value: r, label: t(`staff.roles.${r}`) }))" />
           <button type="submit" class="btn btn-primary">{{ t('staff.invite') }}</button>
         </form>
       </section>

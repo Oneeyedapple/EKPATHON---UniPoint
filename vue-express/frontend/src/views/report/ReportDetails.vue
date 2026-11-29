@@ -11,6 +11,7 @@ import { usePlace } from '@/composables/usePlace';
 import { useSubmitReport } from '@/composables/useSubmitReport';
 import { getDraft, saveDraft } from '@/utils/reportDraft';
 import ErrorSummary from '@/components/report/ErrorSummary.vue';
+import StepProgress from '@/components/report/StepProgress.vue';
 
 const router = useRouter();
 const { code, placeLabel } = usePlace();
@@ -84,7 +85,7 @@ function send(skipText = false) {
 </script>
 
 <template>
-  <p class="muted">{{ t('report.step', { n: 3 }) }}</p>
+  <StepProgress :step="3" />
   <form novalidate @submit.prevent="send(false)">
     <h1>{{ textRequired ? t('report.q3Other') : t('report.q3') }}</h1>
     <p class="muted">
@@ -108,7 +109,7 @@ function send(skipText = false) {
       <label for="field-text">
         {{ t('report.q3TextLabel') }} <span class="muted">({{ textRequired ? t('report.q3Required') : t('common.optional') }})</span>
       </label>
-      <span id="text-hint" class="hint"><template v-if="textRequired">{{ t('report.q3OtherHint') }} </template>{{ t('report.q3Hint') }} {{ t('report.q3Dictation') }}</span>
+      <span id="text-hint" class="hint"><template v-if="textRequired">{{ t('report.q3OtherHint') }} </template>{{ t('report.q3Hint') }}</span>
       <textarea
         id="field-text"
         v-model="draft.text"

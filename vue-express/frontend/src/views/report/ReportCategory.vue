@@ -11,6 +11,7 @@ import { getDraft, saveDraft } from '@/utils/reportDraft';
 import PageState from '@/components/layout/PageState.vue';
 import ErrorSummary from '@/components/report/ErrorSummary.vue';
 import AppIcon from '@/components/AppIcon.vue';
+import StepProgress from '@/components/report/StepProgress.vue';
 
 const router = useRouter();
 const { code, place, error, loading, load, placeLabel } = usePlace();
@@ -43,7 +44,7 @@ function pickCategory() {
 </script>
 
 <template>
-  <p class="muted">{{ t('report.step', { n: 2 }) }}</p>
+  <StepProgress :step="2" />
   <PageState :loading="loading && !place" :error="error" @retry="load">
     <form novalidate @submit.prevent="next">
       <ErrorSummary :errors="errors" />
@@ -80,5 +81,5 @@ function pickCategory() {
 </template>
 
 <style scoped>
-.legend-h1 { margin: 0; font-size: 1.6rem; }
+.legend-h1 { margin: 0 0 var(--space-2); }
 </style>

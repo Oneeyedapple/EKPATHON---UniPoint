@@ -1,72 +1,83 @@
 <script setup>
-// Κάρτα ιδρύματος: ολόκληρη η κάρτα είναι ένας σύνδεσμος προς /i/:slug.
-// Το προσβάσιμο όνομα ξεκινά από το ορατό όνομα (WCAG 2.5.3).
+// Πλακίδιο ιδρύματος: ολόκληρο είναι ένας σύνδεσμος προς /i/:slug.
+// Μονόγραμμα, όνομα και ΜΙΑ πληροφορία: πόσα σημεία λειτουργούν (μπάρα + κείμενο).
+// Το όνομα του συνδέσμου είναι όλο το ορατό κείμενο, ξεκινώντας από τη σύντομη ονομασία (WCAG 2.5.3).
 import { computed } from 'vue';
 import { t, pick, lp } from '@/i18n';
 import { dateOf } from '@/utils/format';
-import StatusBadge from '@/components/status/StatusBadge.vue';
 import AppIcon from '@/components/AppIcon.vue';
 
 const props = defineProps({ institution: { type: Object, required: true } });
 const i = computed(() => props.institution);
-const buildings = computed(() => (i.value.buildings || []).length);
 const places = computed(() => (i.value.buildings || []).reduce((s, b) => s + (b.places || 0), 0));
+const open = computed(() => i.value.open || 0);
+const ok = computed(() => Math.max(places.value - open.value, 0));
+const okPct = computed(() => (places.value ? Math.round((ok.value / places.value) * 100) : 100));
+const monogram = computed(() => [...(pick(i.value.short) || '?')].slice(0, 2).join(''));
 </script>
 
 <template>
-  <!-- Το όνομα του συνδέσμου είναι όλο το ορατό κείμενο της κάρτας, ξεκινώντας από τη σύντομη
-       ονομασία. (Το main έδινε μόνο τη σύντομη ονομασία με aria-labelledby· αυτό αποκλίνει από το
-       ορατό κείμενο, WCAG 2.5.3, και το axe το απορρίπτει.) -->
-  <RouterLink :to="lp(`/i/${i.slug}`)" class="inst-card" :class="{ inactive: !i.active }">
-    <span class="ic-head">
-      <span class="ic-mark" aria-hidden="true"><AppIcon name="building" size="1.375rem" /></span>
-      <AppIcon name="arrow-right" size="1.25rem" class="ic-arrow" />
+  <RouterLink :to="lp(`/i/${i.slug}`)" class="bento-tile inst-tile" :class="{ inactive: !i.active }">
+    <span class="it-head">
+      <span class="it-mono" aria-hidden="true">{{ monogram }}</span>
+      <span class="it-names">
+        <span class="it-short">{{ pick(i.short) }}</span>
+        <span class="it-name">{{ pick(i.name) }}</span>
+      </span>
+      <AppIcon name="arrow-right" size="1.25rem" class="it-arrow" />
     </span>
-    <span :id="`inst-short-${i.slug}`" class="ic-short">{{ pick(i.short) }}</span>
-    <span :id="`inst-name-${i.slug}`" class="ic-name">{{ pick(i.name) }}</span>
-    <span :id="`inst-meta-${i.slug}`" class="ic-meta">{{ t('home.buildingsCount', { n: buildings }) }} · {{ t('home.placesCount', { n: places }) }}</span>
-    <span :id="`inst-status-${i.slug}`" class="ic-status">
-      <span v-if="!i.active" class="ic-left">{{ t('home.left', { date: dateOf(i.leftAt) }) }}</span>
-      <StatusBadge v-else-if="!i.open" :level="0" />
-      <span v-else class="badge tone-warn ic-open"><AppIcon name="alert-triangle" />{{ t('home.openProblems', { n: i.open }) }}</span>
+    <span v-if="!i.active" class="it-left">{{ t('home.left', { date: dateOf(i.leftAt) }) }}</span>
+    <span v-else class="it-health">
+      <span class="it-bar" aria-hidden="true"><span class="it-fill" :style="{ width: `${okPct}%` }"></span></span>
+      <span class="it-text">
+        <AppIcon :name="open ? 'alert-triangle' : 'check-circle'" size="1rem" :class="open ? 'tone-warn' : 'tone-ok'" />
+        {{ t('home.healthShort', { ok, total: places }) }}
+      </span>
     </span>
   </RouterLink>
 </template>
 
 <style scoped>
-.inst-card {
+.inst-tile {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-5);
   height: 100%;
-  padding: var(--space-5);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
   color: var(--text);
   text-decoration: none;
   transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
-.inst-card:hover { color: var(--text); border-color: var(--border); box-shadow: var(--shadow-md); transform: translateY(-1px); }
-.inst-card:hover .ic-arrow { color: var(--primary); transform: translateX(2px); }
-.ic-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-3); }
-.ic-mark {
+.inst-tile:hover { color: var(--text); border-color: var(--border); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.inst-tile:hover .it-arrow { color: var(--primary); transform: translateX(3px); }
+.it-head { display: flex; align-items: center; gap: var(--space-3); }
+.it-mono {
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: var(--radius-md);
-  background: var(--primary-soft);
-  color: var(--primary);
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.875rem;
+  background: var(--primary);
+  color: var(--primary-text);
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 750;
+  letter-spacing: -0.02em;
 }
-.ic-arrow { color: var(--text-2); transition: transform var(--dur) var(--ease), color var(--dur) var(--ease); }
-.ic-short { font-size: var(--fs-xl); font-weight: 700; letter-spacing: -0.015em; }
-.ic-name { color: var(--text-2); font-size: var(--fs-sm); }
-.ic-meta { margin-top: var(--space-2); color: var(--text-2); font-size: var(--fs-sm); }
-.ic-status { margin-top: auto; padding-top: var(--space-4); }
-.ic-status :deep(.badge) { font-size: var(--fs-sm); }
-.ic-left { color: var(--text-2); font-size: var(--fs-sm); font-style: italic; }
-.inactive .ic-mark { background: var(--surface-2); color: var(--text-2); }
-[data-motion='reduce'] .inst-card:hover { transform: none; }
+.it-names { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.it-short { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 750; letter-spacing: -0.02em; line-height: 1.15; }
+.it-name { color: var(--text-2); font-size: var(--fs-sm); line-height: 1.4; }
+.it-arrow { flex: none; color: var(--text-2); transition: transform var(--dur) var(--ease), color var(--dur) var(--ease); }
+.it-health { display: flex; flex-direction: column; gap: var(--space-2); margin-top: auto; }
+.it-bar { display: block; height: 0.5rem; border-radius: var(--radius-pill); background: var(--warn-soft); box-shadow: inset 0 0 0 1px var(--border-soft); overflow: hidden; }
+.it-fill { display: block; height: 100%; border-radius: inherit; background: var(--ok); }
+.it-text { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--text-2); font-size: var(--fs-sm); }
+.it-left { color: var(--text-2); font-size: var(--fs-sm); font-style: italic; }
+.inactive .it-mono { background: var(--surface-2); color: var(--text-2); }
+[data-motion='reduce'] .inst-tile:hover { transform: none; }
+:root[data-theme='contrast'] .it-bar { border: 1px solid #fff; }
+@media (forced-colors: active) {
+  .it-bar { border: 1px solid CanvasText; }
+  .it-fill { background: Highlight; }
+}
 </style>

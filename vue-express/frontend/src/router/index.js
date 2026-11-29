@@ -24,6 +24,7 @@ const routes = [
   { path: `${L}/help`, name: 'help', component: () => import('@/views/HelpView.vue'), meta: { tab: 'help' } },
   { path: `${L}/accessibility`, name: 'accessibility', component: () => import('@/views/AccessibilityView.vue') },
   { path: `${L}/privacy`, name: 'privacy', component: () => import('@/views/PrivacyView.vue') },
+  { path: `${L}/f/:token`, name: 'follow', component: () => import('@/views/FollowView.vue') },
   { path: `${L}/a/:token`, name: 'action', component: () => import('@/views/ActionView.vue'), meta: { bare: true } },
 
   // ---------- Προσωπικό ----------

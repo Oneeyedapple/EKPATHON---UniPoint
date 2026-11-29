@@ -8,6 +8,7 @@ import { DIGEST_MINUTES } from '@unipoint/shared/constants';
 import { pool, getSetting } from '../db.js';
 import { config } from '../config.js';
 import { runDigest } from '../services/digest.js';
+import { processFollowAlerts } from '../services/follows.js';
 
 const timers = new Set();
 
@@ -73,6 +74,11 @@ export function startScheduler() {
     const hours = Number(await getSetting('auto_expire_hours', 72)) || 72;
     const { rows } = await pool.query('SELECT expire_stale_incidents($1) AS n', [hours]);
     return rows[0].n ? { expired: rows[0].n } : null;
+  });
+  // Δίχτυ ασφαλείας για τις ειδοποιήσεις όσων ακολουθούν σημεία (κανονικά τρέχουν αμέσως μετά το NOTIFY).
+  schedule('follows', () => nextEvery(2, 1), async () => {
+    const out = await processFollowAlerts();
+    return out.sent || out.errors ? out : null;
   });
   schedule('nightly', () => nextAthens(3, 30), runMaintenance);
   console.log(`[scheduler] Σύνοψη κάθε ${DIGEST_MINUTES}′, λήξη συμβάντων ωριαία, καθαρισμός 03:30.`);

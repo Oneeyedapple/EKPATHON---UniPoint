@@ -60,6 +60,10 @@ test('αναφορά με πληκτρολόγιο: σημείο → κατηγ�
   await expect(page).toHaveURL(new RegExp(`/p/${code}/report/done`));
   await expect(page.locator('h1')).toHaveText('Η αναφορά καταχωρίστηκε');
   await expect(page.locator('[role="status"]').filter({ hasText: 'Ευχαριστούμε' }).first()).toBeVisible();
+  // Αμέσως μετά την αναφορά: «Ειδοποιήσεις» ανοιχτές, προεπιλογή «Μέχρι να λειτουργήσει ξανά».
+  const follow = page.getByRole('region', { name: 'Ειδοποιήσεις' });
+  await expect(follow.getByRole('textbox', { name: 'Email' })).toBeVisible();
+  await expect(follow.getByRole('radio', { name: /Μέχρι να λειτουργήσει ξανά/ })).toBeChecked();
 
   // Το σημείο γίνεται πορτοκαλί, και η ίδια συσκευή δεν μετρά ξανά.
   await tabTo(page, 'Δείτε το σημείο');

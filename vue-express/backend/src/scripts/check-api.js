@@ -191,6 +191,33 @@ async function main() {
   const svgOther = await typaAueb.get('/staff/places/EKPA-DI-ELV-A/qr.svg');
   check('QR άλλου ιδρύματος → 404', svgOther.status === 404);
 
+  console.log('\nΑκολουθήστε ένα σημείο');
+  const fan = new Agent();
+  const f1 = await fan.post('/follows', { placeCode: 'EKPA-DI-ELV-A', channel: 'email', email: 'Fan@Example.gr', mode: 'until_fixed' });
+  check('εγγραφή με email → 202 «στείλαμε email»', f1.status === 202 && f1.data.status === 'pending', f1.data);
+  const f2 = await fan.post('/follows', { placeCode: 'EKPA-DI-ELV-A', channel: 'email', email: 'fan@example.gr' });
+  check('ίδια διεύθυνση ξανά: ίδια απάντηση, χωρίς να φαίνεται αν υπάρχει', f2.status === 202 && f2.data.status === 'pending', f2.data);
+  const fBad = await fan.post('/follows', { placeCode: 'EKPA-DI-ELV-A', channel: 'email', email: 'όχι-email' });
+  check('λάθος email → 400 errors.badEmail', fBad.status === 400 && fBad.data.fields?.email === 'errors.badEmail', fBad.data);
+  const box = await ops.get('/ops/demo/inbox');
+  const confirmMails = box.data.filter((m) => m.kind === 'follow_confirm' && m.to_email === 'fan@example.gr');
+  check('ένα μόνο email επιβεβαίωσης (όχι δεύτερο μέσα σε 10 λεπτά)', confirmMails.length === 1, confirmMails.length);
+  const ftoken = confirmMails[0]?.text.match(/\/f\/([^\s]+)/)?.[1];
+  const fview = await new Agent().get(`/follows/${ftoken}`);
+  check('η σελίδα διαχείρισης δείχνει μασκαρισμένο email, ανεπιβεβαίωτο', fview.data.confirmed === false && fview.data.email === 'f•••@example.gr', fview.data);
+  const fforged = await new Agent().get(`/follows/${ftoken?.slice(0, -2)}xx`);
+  check('πλαστός σύνδεσμος → 404', fforged.status === 404);
+  const fconf = await new Agent().post(`/follows/${ftoken}/confirm`);
+  check('επιβεβαίωση με POST', fconf.data.confirmed === true, fconf.data);
+  const oneClick = await fetch(`${API}/follows/${ftoken}/one-click`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'List-Unsubscribe=One-Click',
+  });
+  check('διακοπή με ένα κλικ (RFC 8058) χωρίς cookies/κεφαλίδες', oneClick.status === 200 && (await oneClick.json()).deleted === true);
+  const fgone = await new Agent().get(`/follows/${ftoken}`);
+  check('μετά τη διακοπή η εγγραφή έχει σβηστεί', fgone.status === 404 && fgone.data.error === 'errors.followGone', fgone.data);
+
   await ops.post('/ops/demo/reset');
   console.log(failures ? `\n✗ ${failures} έλεγχοι απέτυχαν` : '\n✓ Όλοι οι έλεγχοι πέρασαν');
   process.exitCode = failures ? 1 : 0;

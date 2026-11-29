@@ -10,6 +10,7 @@ import { staff } from '@/composables/useStaff';
 import PageState from '@/components/layout/PageState.vue';
 import StatusBadge from '@/components/status/StatusBadge.vue';
 import OfficialTag from '@/components/status/OfficialTag.vue';
+import UiSelect from '@/components/ui/UiSelect.vue';
 
 usePageTitle(() => t('staff.incidents'));
 const f = reactive({ building: '', category: '' });
@@ -24,20 +25,18 @@ useLive('place', (d) => {
 <template>
   <h1>{{ t('staff.incidents') }}</h1>
   <div class="row filters">
-    <div>
-      <label for="sf-b">{{ t('staff.building') }}</label>
-      <select id="sf-b" v-model="f.building">
-        <option value="">{{ t('common.all') }}</option>
-        <option v-for="b in api.data.value?.buildings || []" :key="b.slug" :value="b.slug">{{ pick(b.name) }}</option>
-      </select>
-    </div>
-    <div>
-      <label for="sf-c">{{ t('filters.category') }}</label>
-      <select id="sf-c" v-model="f.category">
-        <option value="">{{ t('common.all') }}</option>
-        <option v-for="c in CATEGORIES" :key="c" :value="c">{{ t(`categories.${c}.label`) }}</option>
-      </select>
-    </div>
+    <UiSelect
+      id="sf-b"
+      v-model="f.building"
+      :label="t('staff.building')"
+      :options="[{ value: '', label: t('common.all') }, ...(api.data.value?.buildings || []).map((b) => ({ value: b.slug, label: pick(b.name) }))]"
+    />
+    <UiSelect
+      id="sf-c"
+      v-model="f.category"
+      :label="t('filters.category')"
+      :options="[{ value: '', label: t('common.all') }, ...CATEGORIES.map((c) => ({ value: c, label: t(`categories.${c}.label`) }))]"
+    />
   </div>
 
   <PageState :loading="api.loading.value && !api.data.value" :error="api.error.value" @retry="api.load()">

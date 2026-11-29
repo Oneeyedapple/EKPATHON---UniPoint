@@ -146,8 +146,8 @@ onBeforeUnmount(() => clearTimeout(timer));
 
 <template>
   <form role="search" class="place-search" @submit.prevent="onSubmit">
-    <label :for="ids.input" class="ps-label">{{ t('home.searchLabel') }}</label>
-    <span :id="ids.hint" class="ps-hint">{{ t('home.searchHint') }}</span>
+    <label :for="ids.input" class="ps-label sr-only">{{ t('home.searchLabel') }}</label>
+    <span :id="ids.hint" class="ps-hint sr-only">{{ t('home.searchHint') }}</span>
 
     <div class="ps-box" :class="{ 'is-open': open && (suggestions.length || noMatch) }">
       <div class="ps-field">
@@ -208,95 +208,108 @@ onBeforeUnmount(() => clearTimeout(timer));
 </template>
 
 <style scoped>
+/* Αναζήτηση σαν «command palette», σε φωτεινό φόντο: λευκό πεδίο με απαλή εσωτερική σκιά,
+   ενσωματωμένο κουμπί, placeholder slate-500 (4,76:1). */
 .place-search { position: relative; margin: 0; }
-.ps-label { display: block; margin-bottom: var(--space-1); font-weight: 650; font-size: var(--fs-base); color: var(--brand-text); }
-.ps-hint { display: block; margin-bottom: var(--space-3); font-size: var(--fs-sm); color: var(--brand-text-2); }
-
 .ps-box {
   position: relative;
+  border: 1px solid var(--border); /* ≥ 3:1 όριο πεδίου (WCAG 1.4.11) */
+  border-radius: 1rem;
   background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 1px 2px rgb(2 6 23 / 0.2), 0 12px 32px -8px rgb(2 6 23 / 0.45);
+  box-shadow:
+    inset 0 1px 2px rgb(15 23 42 / 0.06),
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 12px 32px -16px rgb(15 23 42 / 0.18);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
-.ps-field { display: flex; align-items: center; gap: var(--space-2); padding: 0.375rem 0.375rem 0.375rem var(--space-4); }
-.ps-icon { color: var(--text-2); flex: none; }
+.ps-box:hover { border-color: var(--text); }
+.ps-field { display: flex; align-items: center; gap: var(--space-3); min-height: 3.75rem; padding: 0.4375rem 0.4375rem 0.4375rem var(--space-4); }
+.ps-icon { flex: none; color: var(--slate-500); }
 .ps-field input {
   flex: 1 1 auto;
+  align-self: stretch;
   min-width: 0;
-  min-height: 3.25rem;
-  padding: 0 var(--space-1);
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--text);
   font: inherit;
   font-size: var(--fs-md);
+  line-height: 1;
 }
-.ps-field input::placeholder { color: var(--text-2); opacity: 1; }
+.ps-field input::placeholder { color: var(--slate-500); opacity: 1; }
 .ps-field input:focus { outline: none; }
-/* Η εστίαση φαίνεται σε όλο το κουτί, με λευκό περίγραμμα πάνω στο navy (≥ 3:1). */
-.ps-box:has(input:focus-visible) { outline: 3px solid var(--focus-on-brand); outline-offset: 3px; }
-.ps-submit { flex: none; min-height: 3rem; padding-inline: var(--space-5); border-radius: var(--radius-md); }
+.ps-box:has(input:focus-visible) { border-color: var(--primary); outline: 3px solid var(--focus); outline-offset: 2px; }
+.ps-submit {
+  flex: none;
+  align-self: stretch;
+  min-height: 0;
+  padding-inline: var(--space-5);
+  border: 0;
+  border-radius: 0.625rem;
+  background: var(--primary);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(15 23 42 / 0.2);
+  color: var(--primary-text);
+  font-weight: 600;
+}
+.ps-submit:hover:not(:disabled) { background: var(--primary-hover); color: var(--primary-text); }
 .ps-submit-icon { display: none; }
 
 .ps-spinner {
   flex: none;
-  width: 1.125rem;
-  height: 1.125rem;
-  border: 2px solid var(--border);
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--border-soft);
   border-top-color: var(--primary);
   border-radius: 50%;
   animation: ps-spin 0.8s linear infinite;
 }
 @keyframes ps-spin { to { transform: rotate(360deg); } }
 
-.ps-list,
-.ps-empty {
-  margin: 0;
-  border-top: 1px solid var(--border-soft);
-}
+.ps-list, .ps-empty { margin: 0; border-top: 1px solid var(--border-soft); }
 .ps-list { list-style: none; padding: var(--space-2); max-height: min(26rem, 60vh); overflow-y: auto; }
 .ps-option {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3);
-  border-radius: var(--radius-md);
+  border-radius: 0.625rem;
   color: var(--text);
   cursor: pointer;
 }
-.ps-option[aria-selected='true'] { background: var(--primary-soft); box-shadow: inset 3px 0 0 var(--primary); }
+.ps-option[aria-selected='true'] { background: var(--tint-blue); box-shadow: inset 3px 0 0 var(--primary); }
 .ps-type {
   display: grid;
   place-items: center;
   flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: var(--radius-sm);
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.625rem;
   background: var(--surface-2);
   color: var(--primary);
 }
 .ps-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.125rem; }
 .ps-name { font-weight: 600; }
 .ps-name mark { background: none; color: inherit; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; text-decoration-color: var(--primary); }
-.ps-meta { font-size: var(--fs-sm); color: var(--text-2); }
+.ps-meta { color: var(--text-2); font-size: var(--fs-xs); }
 .ps-badge { flex: none; font-size: var(--fs-xs); }
 .ps-empty { padding: var(--space-4); color: var(--text-2); font-size: var(--fs-sm); }
 
 @media (max-width: 35.99rem) {
-  .ps-field { padding-left: var(--space-3); }
+  .ps-field { padding-left: var(--space-3); gap: var(--space-2); }
   .ps-submit { padding-inline: var(--space-3); }
   .ps-submit-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ps-submit-icon { display: inline-block; }
-  .ps-option { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: start; row-gap: var(--space-2); }
+  .ps-option { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); align-items: start; row-gap: var(--space-2); }
   .ps-badge { grid-column: 2; justify-self: start; }
 }
-/* Με μεγάλο κείμενο το κουμπί πηγαίνει κάτω από το πεδίο αντί να το στριμώχνει. */
 :root[data-text='175'] .ps-field,
 :root[data-text='200'] .ps-field { flex-wrap: wrap; }
 :root[data-text='175'] .ps-submit,
-:root[data-text='200'] .ps-submit { flex: 1 1 100%; }
+:root[data-text='200'] .ps-submit { flex: 1 1 100%; min-height: var(--target); }
 
-:root[data-theme='contrast'] .ps-box { border: 2px solid #fff; }
+:root[data-theme='dark'] .ps-field input::placeholder { color: var(--text-2); }
+:root[data-theme='contrast'] .ps-box { background: #000; border: 2px solid #fff; box-shadow: none; }
 :root[data-theme='contrast'] .ps-option[aria-selected='true'] { outline: 2px solid #ff0; }
 @media (forced-colors: active) {
   .ps-box { border: 1px solid CanvasText; }

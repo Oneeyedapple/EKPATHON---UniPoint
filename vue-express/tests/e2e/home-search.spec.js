@@ -66,15 +66,18 @@ test('αναζήτηση: λέξη χωρίς αποτέλεσμα δίνει μ
   await expect(box).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('αρχική: ζωντανοί αριθμοί και πρόσφατες αναφορές από τα πραγματικά δεδομένα', async ({ page, request }) => {
+test('αρχική: πλακίδιο «Τώρα» με ζωντανό αριθμό και πρόσφατες αναφορές από τα πραγματικά δεδομένα', async ({ page, request }) => {
   const places = await (await request.get('/api/places?status=open&sort=newest')).json();
   await page.goto('/');
-  const recent = page.getByRole('region', { name: 'Πρόσφατες αναφορές' });
-  await expect(recent).toBeVisible();
-  if (places.length) {
-    await expect(recent.getByRole('link', { name: places[0].name.el })).toBeVisible();
-    await expect(page.getByRole('complementary', { name: 'Η κατάσταση τώρα' }).locator('.hs-open dd')).toHaveText(String(places.length));
-  }
+  const now = page.getByRole('region', { name: 'Τώρα' });
+  await expect(now).toBeVisible();
+  await expect(now.locator('.live-n')).toHaveText(String(places.length));
+  if (places.length) await expect(now.getByRole('link', { name: places[0].name.el })).toBeVisible();
+  // Λίγα λόγια: ο τίτλος του hero έως 6 λέξεις, η υποκεφαλίδα έως 15.
+  const h1 = (await page.locator('h1').innerText()).trim().split(/\s+/).length;
+  const lead = (await page.locator('.hero-lead').innerText()).trim().split(/\s+/).length;
+  expect(h1).toBeLessThanOrEqual(6);
+  expect(lead).toBeLessThanOrEqual(15);
 });
 
 test('axe: αρχική με ανοιχτή λίστα προτάσεων', async ({ page }) => {

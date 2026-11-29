@@ -1,29 +1,28 @@
 <script setup>
-// Αρχική σελίδα.
-//  1. Hero (navy): τίτλος, αναζήτηση σημείου με ζωντανές προτάσεις (η κύρια ενέργεια), ζωντανοί αριθμοί.
-//  2. Αποτελέσματα πλήρους αναζήτησης (όταν πατηθεί «Αναζήτηση» / Enter).
-//  3. Επιλογή ιδρύματος.  4. Πώς λειτουργεί.  5. Πρόσφατες αναφορές (ζωντανά).
-// Όλα τα δεδομένα έρχονται από τα υπάρχοντα endpoints (/api/institutions, /api/places).
+// Αρχική σελίδα. Λιγότερα λόγια, περισσότερη δομή:
+//  1. Hero: τίτλος (≤ 6 λέξεις), μία γραμμή (≤ 15 λέξεις), αναζήτηση με ζωντανές προτάσεις.
+//  2. Αποτελέσματα πλήρους αναζήτησης (μόνο όταν πατηθεί «Αναζήτηση»).
+//  3. Πλέγμα πλακιδίων: «Τώρα» (ζωντανά) · QR · πώς λειτουργεί · ιδρύματα.
+// Σειρά ανάγνωσης = σειρά Tab = οπτική σειρά. Όλα τα δεδομένα από τα υπάρχοντα endpoints.
 import { nextTick, onMounted, ref } from 'vue';
 import { get } from '@/api/client';
-import { t, pick, lp } from '@/i18n';
+import { t, pick, lp, tm } from '@/i18n';
 import { useApi, usePageTitle, announce } from '@/composables/core';
 import { useLive } from '@/composables/useLive';
 import PageState from '@/components/layout/PageState.vue';
 import StatusBadge from '@/components/status/StatusBadge.vue';
 import AppIcon from '@/components/AppIcon.vue';
-import UiSectionHeader from '@/components/ui/UiSectionHeader.vue';
 import UiSkeleton from '@/components/ui/UiSkeleton.vue';
 import PlaceSearch from '@/components/home/PlaceSearch.vue';
-import HeroStats from '@/components/home/HeroStats.vue';
+import LiveTile from '@/components/home/LiveTile.vue';
 import InstitutionCard from '@/components/home/InstitutionCard.vue';
-import HowItWorks from '@/components/home/HowItWorks.vue';
-import RecentReports from '@/components/home/RecentReports.vue';
 
-usePageTitle(() => t('home.title'));
+usePageTitle(() => t('home.pageTitle'));
 const inst = useApi(() => get('/institutions'));
 onMounted(() => inst.load());
-useLive('place', () => inst.load()); // οι αριθμοί ανοιχτών ενημερώνονται ζωντανά
+useLive('place', () => inst.load()); // οι αριθμοί ενημερώνονται ζωντανά
+
+const STEP_ICONS = ['qr', 'pointer-tap', 'bell'];
 
 // Πλήρης αναζήτηση (όπως πριν): όλα τα αποτελέσματα σε λίστα κάτω από το hero.
 const q = ref('');
@@ -51,27 +50,17 @@ async function search(text) {
 
 <template>
   <!-- 1. Hero -->
-  <section class="hero on-brand" aria-labelledby="home-title">
-    <div class="shell-width hero-grid">
-      <div class="hero-main">
-        <p class="hero-eyebrow">{{ t('home.eyebrow') }}</p>
-        <h1 id="home-title" class="hero-title">{{ t('home.title') }}</h1>
-        <p class="hero-lead">{{ t('home.lead') }}</p>
-        <PlaceSearch v-model="q" :busy="searching" class="hero-search" @search="search" />
-        <p class="hero-qr">
-          <AppIcon name="qr" size="1.25rem" />
-          <span><strong>{{ t('home.qrHintStrong') }}</strong> {{ t('home.qrHint') }}</span>
-        </p>
-      </div>
-      <aside class="hero-aside" :aria-label="t('home.statsLabel')">
-        <HeroStats :institutions="inst.data.value" />
-      </aside>
+  <section class="hero" aria-labelledby="home-title">
+    <div class="shell-width hero-inner">
+      <h1 id="home-title" class="hero-title">{{ t('home.title') }}</h1>
+      <p class="hero-lead">{{ t('home.lead') }}</p>
+      <PlaceSearch v-model="q" :busy="searching" class="hero-search" @search="search" />
     </div>
   </section>
 
   <div class="shell-width home-body">
     <!-- 2. Αποτελέσματα πλήρους αναζήτησης -->
-    <section v-if="results" class="home-section" aria-labelledby="results-title">
+    <section v-if="results" class="home-results" aria-labelledby="results-title">
       <h2 id="results-title" ref="resultsHeading" class="results-title">
         {{ t('common.results', { n: results.length }) }}<span v-if="q.trim()" class="muted"> · «{{ q.trim() }}»</span>
       </h2>
@@ -85,130 +74,135 @@ async function search(text) {
       </ul>
     </section>
 
-    <!-- 3. Ιδρύματα -->
-    <section class="home-section" aria-labelledby="inst-title">
-      <UiSectionHeader id="inst-title" :title="t('home.institutions')" :description="t('home.institutionsLead')" />
-      <PageState :loading="false" :error="inst.error.value" @retry="inst.load()">
-        <ul v-if="inst.data.value" class="plain inst-grid">
-          <li v-for="i in inst.data.value" :key="i.slug"><InstitutionCard :institution="i" /></li>
-        </ul>
-        <ul v-else class="plain inst-grid" aria-hidden="true">
-          <li v-for="n in 3" :key="n" class="inst-skel"><UiSkeleton height="9.5rem" radius="var(--radius-lg)" /></li>
-        </ul>
-      </PageState>
-    </section>
+    <!-- 3. Πλακίδια -->
+    <div class="bento">
+      <LiveTile :institutions="inst.data.value" class="b-live" />
 
-    <!-- 4. Πώς λειτουργεί -->
-    <HowItWorks class="home-section" />
+      <section class="bento-tile bento-warm b-qr" aria-labelledby="qr-title">
+        <span class="b-icon b-icon-warm" aria-hidden="true"><AppIcon name="qr" size="1.5rem" /></span>
+        <h2 id="qr-title" class="bento-big">{{ t('home.qrTitle') }}</h2>
+        <p class="bento-text">{{ t('home.qrText') }}</p>
+      </section>
 
-    <!-- 5. Πρόσφατες αναφορές -->
-    <RecentReports class="home-section" />
+      <section class="bento-tile bento-blue b-steps" aria-labelledby="steps-title">
+        <h2 id="steps-title" class="bento-label">{{ t('home.stepsTitle') }}</h2>
+        <ol class="steps">
+          <li v-for="(s, i) in tm('home.stepsShort')" :key="i" class="step">
+            <span class="step-icon" aria-hidden="true"><AppIcon :name="STEP_ICONS[i]" size="1.25rem" /></span>
+            <span class="step-text">{{ s }}</span>
+          </li>
+        </ol>
+      </section>
+
+      <section class="b-inst" aria-labelledby="inst-title">
+        <h2 id="inst-title" class="bento-label inst-heading">{{ t('home.institutions') }}</h2>
+        <PageState :loading="false" :error="inst.error.value" @retry="inst.load()">
+          <ul v-if="inst.data.value" class="plain inst-grid">
+            <li v-for="i in inst.data.value" :key="i.slug"><InstitutionCard :institution="i" /></li>
+          </ul>
+          <ul v-else class="plain inst-grid" aria-hidden="true">
+            <li v-for="n in 2" :key="n"><UiSkeleton height="9rem" radius="1.25rem" /></li>
+          </ul>
+        </PageState>
+      </section>
+    </div>
   </div>
 </template>
 
 <style scoped>
-/* ---------- Hero ---------- */
+/* ---------- Hero: φωτεινό (καλύτερη αναγνωσιμότητα για τους περισσότερους), ήσυχο, κεντραρισμένο.
+   Τρία στοιχεία: τίτλος, μία γραμμή, αναζήτηση. Σκούρο μένει μόνο το πλακίδιο «Τώρα». ---------- */
 .hero {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: var(--brand);
-  color: var(--brand-text);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-soft);
 }
-/* Διακριτικό φόντο: απαλή λάμψη και λεπτό πλέγμα (διακοσμητικά, όχι εικόνα). */
 .hero::before {
   content: '';
   position: absolute;
-  inset: 0;
   z-index: -1;
+  inset: 0;
   background:
-    radial-gradient(60rem 30rem at 85% -10%, rgb(59 130 246 / 0.28), transparent 60%),
-    radial-gradient(40rem 24rem at -10% 110%, rgb(29 78 216 / 0.22), transparent 60%);
+    radial-gradient(56rem 26rem at 50% -8%, rgb(29 78 216 / 0.10), transparent 70%),
+    radial-gradient(30rem 16rem at 88% 110%, rgb(194 65 12 / 0.06), transparent 70%);
+  pointer-events: none;
 }
-.hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
-  background-size: 3rem 3rem;
-  mask-image: linear-gradient(to bottom, black, transparent 85%);
-}
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr); /* οι μεγάλες λέξεις (κείμενο 200%) σπάνε αντί να ξεχειλίζουν */
-  gap: var(--space-8);
-  padding-block: var(--space-10) var(--space-12);
+.hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: var(--space-16) var(--space-16);
+  text-align: center;
 }
 @media (min-width: 64rem) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr) 19rem; align-items: start; gap: var(--space-12); padding-block: var(--space-16) var(--space-16); }
-}
-.hero-main { max-width: 44rem; }
-@media (min-width: 64rem) {
-  /* Ο πίνακας αριθμών ευθυγραμμίζεται με τον τίτλο και δεν μετακινείται όταν ανοίγουν οι προτάσεις. */
-  .hero-aside { margin-top: calc(var(--space-4) + 2.25rem); }
-}
-.hero-eyebrow {
-  display: inline-flex;
-  max-width: 100%;
-  margin: 0 0 var(--space-4);
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--brand-border);
-  border-radius: var(--radius-pill);
-  color: var(--brand-text-2);
-  font-size: var(--fs-sm);
-  font-weight: 600;
+  .hero-inner { padding-block: 6rem 6.5rem; }
 }
 .hero-title {
   margin: 0;
-  color: var(--brand-text);
-  font-size: clamp(2rem, 1.4rem + 2.4vw, var(--fs-4xl));
-  font-weight: 750;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  max-width: 18ch;
+  color: var(--text);
+  font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  font-variation-settings: 'FLAR' 40;
   text-wrap: balance;
 }
 .hero-lead {
-  margin: var(--space-4) 0 var(--space-8);
-  max-width: 38rem;
-  color: var(--brand-text-2);
+  margin: var(--space-5) 0 var(--space-10);
+  max-width: 34rem;
+  color: var(--text-2);
   font-size: var(--fs-lg);
-  line-height: 1.5;
+  line-height: 1.6;
+  text-wrap: balance;
 }
-.hero-search { position: relative; z-index: 5; }
-.hero-qr {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin: var(--space-5) 0 0;
-  color: var(--brand-text-2);
-  font-size: var(--fs-sm);
-}
-.hero-qr strong { color: var(--brand-text); }
-.hero-qr .status-icon { flex: none; margin-top: 0.1rem; }
-.hero :deep(a) { color: var(--brand-text); }
-
-/* ---------- Σώμα ---------- */
-.home-body { padding-block: var(--space-12) 0; }
-.home-section + .home-section { margin-top: var(--space-16); }
-.results-title { margin: 0 0 var(--space-4); font-size: var(--fs-xl); scroll-margin-top: var(--space-4); }
-.results-title:focus { outline: none; }
-
-.inst-grid { display: grid; gap: var(--space-4); }
-@media (min-width: 40rem) {
-  .inst-grid { grid-template-columns: repeat(2, 1fr); }
-}
-@media (min-width: 64rem) {
-  .inst-grid { grid-template-columns: repeat(3, 1fr); gap: var(--space-5); }
-}
-
-@media (max-width: 47.99rem) {
-  .home-section + .home-section { margin-top: var(--space-12); }
-}
+.hero-search { position: relative; z-index: 5; width: 100%; max-width: 40rem; text-align: left; }
+:root[data-theme='contrast'] .hero::before { display: none; }
+[data-a11y-dyslexia='on'] .hero-title { font-variation-settings: normal; letter-spacing: 0; }
 :root[data-text='175'] .hero-title,
 :root[data-text='200'] .hero-title { font-size: var(--fs-2xl); }
-:root[data-theme='contrast'] .hero::before,
-:root[data-theme='contrast'] .hero::after { display: none; }
+
+/* ---------- Σώμα ---------- */
+.home-body { padding-block: var(--space-10) 0; }
+.home-results { margin-bottom: var(--space-10); }
+.results-title { margin: 0 0 var(--space-4); font-size: var(--fs-xl); scroll-margin-top: var(--space-4); }
+
+@media (min-width: 48rem) {
+  .b-live { grid-column: span 7; grid-row: span 2; }
+  .b-qr { grid-column: span 5; }
+  .b-steps { grid-column: span 5; }
+  .b-inst { grid-column: 1 / -1; }
+}
+.b-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: var(--space-4);
+  border-radius: 0.875rem;
+}
+.b-icon-warm { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px rgb(194 65 12 / 0.15); }
+
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.step { display: flex; align-items: center; gap: var(--space-3); }
+.step-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+.step-text { min-width: 0; overflow-wrap: anywhere; font-family: var(--font-display); font-size: var(--fs-md); font-weight: 650; }
+
+.inst-heading { margin-top: var(--space-4); }
+.inst-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+@media (min-width: 64rem) {
+  .inst-grid { gap: var(--space-5); }
+}
 </style>

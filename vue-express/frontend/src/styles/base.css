@@ -12,6 +12,7 @@ html {
   -webkit-text-size-adjust: 100%;
   /* Η κάτω μπάρα (κινητό/tablet) δεν σκεπάζει ό,τι κυλά στην προβολή (TabBar.vue τη μετρά). */
   scroll-padding-bottom: var(--fixed-nav-height, 0px);
+  scroll-padding-top: calc(var(--sticky-header-h, 0px) + 0.5rem);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
@@ -37,10 +38,13 @@ body {
   overflow-wrap: break-word;
 }
 
-h1, h2, h3 { line-height: var(--lh-snug); margin: 0 0 0.5em; color: var(--text); }
-h1 { font-size: clamp(1.75rem, 1.35rem + 1.4vw, var(--fs-3xl)); font-weight: 700; letter-spacing: -0.02em; line-height: var(--lh-tight); }
-h2 { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.01em; margin-top: 1.5em; }
-h3 { font-size: var(--fs-md); font-weight: 600; margin-top: 1.25em; }
+h1, h2, h3 { line-height: var(--lh-snug); margin: 0 0 0.5em; color: var(--text); font-family: var(--font-display); }
+h1 { font-size: clamp(2rem, 1.5rem + 1.8vw, 2.75rem); font-weight: 750; letter-spacing: -0.03em; line-height: 1.08; font-variation-settings: 'FLAR' 30; }
+[data-a11y-dyslexia='on'] h1 { font-variation-settings: normal; }
+h2 { font-size: var(--fs-xl); font-weight: 700; letter-spacing: -0.02em; margin-top: 1.5em; }
+h3 { font-size: var(--fs-md); font-weight: 650; margin-top: 1.25em; }
+/* Εισαγωγή σελίδας: μία πρόταση κάτω από τον τίτλο. */
+.lead, h1 + p.muted { font-size: var(--fs-md); color: var(--text-2); max-width: 40rem; }
 p { margin: 0 0 0.75em; }
 small, .muted { color: var(--text-2); }
 .muted { font-size: var(--fs-base); }
@@ -137,7 +141,7 @@ h1:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .card {
   background: var(--surface);
   border: 1px solid var(--border-soft);
-  border-radius: var(--radius-md);
+  border-radius: 1rem;
   padding: var(--space-5);
   box-shadow: var(--shadow-sm);
 }
@@ -204,6 +208,7 @@ legend { padding: 0; margin-bottom: var(--space-2); font-size: var(--fs-md); }
 .tile input { width: 1.25rem; height: 1.25rem; margin: 0.15rem 0 0; flex: none; accent-color: var(--primary); }
 .tile:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); box-shadow: inset 0 0 0 1px var(--primary); }
 .tile:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.tile > span { min-width: 0; overflow-wrap: break-word; hyphens: auto; } /* μεγάλο κείμενο: σπάει η λέξη, όχι το πλαίσιο */
 .tile .tile-title { font-weight: 600; display: block; }
 .tile .tile-help { color: var(--text-2); font-size: var(--fs-base); display: block; }
 .check { display: flex; gap: var(--space-3); align-items: center; min-height: var(--target); font-weight: 400; }
@@ -254,9 +259,25 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .place-row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; padding: var(--space-3) 0; border-top: 1px solid var(--border-soft); }
 .place-row:first-child { border-top: 0; }
 .place-row .name { font-weight: 600; flex: 1 1 14rem; }
-.timeline { padding-left: 1.4rem; margin: 0; }
-.timeline li { margin: 0.35rem 0; }
-.timeline time { font-variant-numeric: tabular-nums; font-weight: 600; margin-right: 0.35rem; }
+/* Μεταδεδομένα (τύπος, χρόνος, θέση) πιο διακριτικά, ώστε να ξεχωρίζει το όνομα. */
+.place-row .muted { font-size: var(--fs-sm); }
+.place-row .badge, .place-row .tag { font-size: var(--fs-xs); }
+/* Ιστορικό: κάθετη γραμμή χρόνου με τελείες (η σειρά μένει ως <ol> για τον αναγνώστη οθόνης). */
+.timeline { list-style: none; margin: 0; padding: 0 0 0 var(--space-5); border-left: 2px solid var(--border-soft); }
+.timeline li { position: relative; margin: 0 0 var(--space-3); color: var(--text); }
+.timeline li::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--space-5) - 6px);
+  top: 0.45em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--primary);
+}
+.timeline li:last-child::before { background: var(--primary); }
+.timeline time { display: block; color: var(--text-2); font-size: var(--fs-xs); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* ---------- Skeleton (φόρτωση στο σχήμα του περιεχομένου) ---------- */
 .skeleton {
@@ -291,8 +312,12 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
    ===================================================================== */
 
 /* Γραμματοσειρά φιλική σε δυσλεξία */
+/* Ευανάγνωστος τρόπος: Noto Sans (με ελληνικά) και μεγαλύτερα διαστήματα. Η έρευνα (Rello & Baeza-Yates,
+   ASSETS 2013) δείχνει ότι μετρούν τα διαστήματα και μια καθαρή sans, όχι μια «ειδική» γραμματοσειρά. */
+[data-a11y-dyslexia='on'] { --font-display: 'UniPoint Readable', Verdana, Tahoma, sans-serif; }
 [data-a11y-dyslexia='on'] body {
-  font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', 'Lexend', Verdana, Tahoma, sans-serif;
+  font-family: 'UniPoint Readable', Verdana, Tahoma, sans-serif;
+  line-height: 1.7;
   letter-spacing: 0.04em;
   word-spacing: 0.12em;
 }
@@ -386,3 +411,98 @@ html[data-a11y-filter='invert'] .sheet { filter: invert(1) hue-rotate(180deg); }
 /* Πολύ μεγάλο κείμενο (175–200%): στην κεφαλίδα μένει μόνο το απαραίτητο. */
 [data-text='175'] .site-header .hide-on-xl-text,
 [data-text='200'] .site-header .hide-on-xl-text { display: none; }
+
+/* ---------- Μικρά κοινά ---------- */
+/* Αριθμός μέσα σε κουμπί/σύνδεσμο (π.χ. «Όλα τα ανοιχτά 5»). */
+.count-pill {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.375rem;
+  margin-left: 0.375rem;
+  padding: 0 0.4rem;
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.row > .ui-select { flex: 1 1 13rem; }
+
+/* ---------- Πλακίδια (bento) ----------
+   Η ιεραρχία μπαίνει με το ΜΕΓΕΘΟΣ του πλακιδίου, όχι με περισσότερα λόγια.
+   Κάθε πλακίδιο: μία επικεφαλίδα (h2/h3) και το πολύ μία πρόταση. */
+.bento {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 48rem) {
+  .bento { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-5); }
+}
+.bento-tile {
+  position: relative;
+  min-width: 0;
+  padding: var(--space-6);
+  border: 1px solid var(--border-soft);
+  border-radius: 1.25rem;
+  background: var(--surface);
+}
+.bento-blue { background: var(--tint-blue); border-color: transparent; }
+.bento-green { background: var(--tint-green); border-color: transparent; }
+.bento-warm { background: var(--tint-warm); border-color: transparent; }
+.bento-label {
+  margin: 0 0 var(--space-3);
+  color: var(--text-2);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.bento-big {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text);
+}
+.bento-text { margin: var(--space-2) 0 0; color: var(--text-2); }
+:root[data-theme='contrast'] .bento-tile { border: 2px solid #fff; }
+
+/* ---------- Συχνές ερωτήσεις: αναδιπλούμενες κάρτες (progressive disclosure) ---------- */
+details.faq {
+  margin: 0 0 var(--space-2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+details.faq > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--target);
+  padding: var(--space-3) var(--space-4);
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+details.faq > summary::-webkit-details-marker { display: none; }
+details.faq > summary::after {
+  content: '';
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform var(--dur) var(--ease);
+  color: var(--text-2);
+}
+details.faq[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+details.faq > summary:hover { background: var(--surface-hover); border-radius: var(--radius-md); }
+details.faq > p { margin: 0; padding: 0 var(--space-4) var(--space-4); color: var(--text-2); }

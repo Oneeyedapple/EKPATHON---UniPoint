@@ -10,13 +10,18 @@
 //  · Όταν ένα pin πάρει εστίαση, ο χάρτης μετακινείται ώστε να φαίνεται.
 //  · Στις ζωντανές ενημερώσεις τα pins ΔΕΝ ξαναφτιάχνονται: αλλάζει μόνο η κατάστασή τους, άρα
 //    η εστίαση και η σειρά Tab μένουν ίδιες. Ο χάρτης κεντράρεται μόνο την πρώτη φορά.
-// Κουμπιά ζουμ ΚΑΙ μετακίνησης, ώστε να μη χρειάζεται σύρσιμο (WCAG 2.5.7).
+// Μετακίνηση: σύρσιμο ή βέλη του πληκτρολογίου πάνω στον χάρτη. Χωρίς σύρσιμο (WCAG 2.5.7):
+// κουμπιά ζουμ, «Επαναφορά προβολής», εστίαση σε pin (ο χάρτης πηγαίνει εκεί) και η λίστα δίπλα
+// στον χάρτη, που έχει όλα τα ίδια σημεία.
+// Τα σημεία «χωρίς πρόβλημα» έχουν το σχήμα του σήματος UniPoint (καρφίτσα, src/brand/mark.js)·
+// τα προβλήματα κρατούν διαφορετικό σχήμα ανά επίπεδο (τρίγωνο, ×), ώστε να μη διακρίνονται μόνο με χρώμα.
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { LEVEL_STYLE } from '@unipoint/shared/status';
 import { t, pick, lp } from '@/i18n';
 import { motionOk } from '@/composables/useA11ySettings';
+import { pinSvg } from '@/brand/mark';
 
 const props = defineProps({
   places: { type: Array, default: () => [] },
@@ -46,8 +51,7 @@ function createPin(latlng) {
   // δικό του click στο marker, οπότε το popup ανοίγει και κλείνει αμέσως.
   control.addEventListener('keypress', (e) => e.stopPropagation());
 
-  const icon = L.divIcon({ className: 'up-pin-wrap', html: control, iconSize: [44, 44], iconAnchor: [22, 22] });
-  const marker = L.marker(latlng, { icon, keyboard: false, riseOnHover: true });
+  const marker = L.marker(latlng, { icon: makeIcon('status', control), keyboard: false, riseOnHover: true });
 
   const panel = document.createElement('div');
   panel.className = 'map-point-popup';
@@ -85,13 +89,32 @@ function createPin(latlng) {
     if (e.detail === 0 && marker.isPopupOpen()) link.focus({ preventScroll: true });
   });
 
-  return { marker, control, title, context, status, link };
+  return { marker, control, title, context, status, link, kind: 'status' };
+}
+
+// «brand»: καρφίτσα με τη μύτη στο σημείο· «status»: κύκλος/τρίγωνο κεντραρισμένο στο σημείο.
+function makeIcon(kind, control) {
+  return L.divIcon({
+    className: 'up-pin-wrap',
+    html: control,
+    iconSize: [44, 44],
+    iconAnchor: kind === 'brand' ? [22, 42] : [22, 22],
+  });
 }
 
 function updatePin(pin, { lat, lng, level, label, titleText, contextText, href, linkText }) {
   const s = LEVEL_STYLE[level] ?? LEVEL_STYLE[0];
-  pin.control.className = `up-pin tone-${s.tone}`;
-  pin.control.innerHTML = `<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" focusable="false">${ICON_SVG[s.icon]}</svg>`;
+  const kind = level === 0 ? 'brand' : 'status';
+  if (pin.kind !== kind) {
+    pin.kind = kind;
+    pin.marker.setIcon(makeIcon(kind, pin.control));
+    pin.marker.getPopup().options.offset = kind === 'brand' ? [0, -38] : [0, -18];
+  }
+  pin.control.className = `up-pin tone-${s.tone} is-${kind}`;
+  pin.control.innerHTML =
+    kind === 'brand'
+      ? pinSvg({ height: 40 })
+      : `<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" focusable="false">${ICON_SVG[s.icon]}</svg>`;
   pin.control.setAttribute('aria-label', label);
   pin.title.textContent = titleText;
   pin.context.textContent = contextText;
@@ -160,18 +183,34 @@ function render() {
       pins.set(x.id, pin);
     }
   }
+  lastBounds = list.map((x) => [x.lat, x.lng]);
   if (!fitted && list.length) {
     fitted = true;
-    map.fitBounds(
-      list.map((x) => [x.lat, x.lng]),
-      { padding: [40, 40], maxZoom: props.maxFitZoom, animate: false },
-    );
+    map.fitBounds(lastBounds, { padding: [40, 40], maxZoom: props.maxFitZoom, animate: false });
   }
 }
 
-function pan(dx, dy) {
-  map.panBy([dx, dy], { animate: motionOk() });
+let lastBounds = [];
+function fitAll() {
+  if (map && lastBounds.length) map.fitBounds(lastBounds, { padding: [40, 40], maxZoom: props.maxFitZoom, animate: motionOk() });
 }
+
+// «Επαναφορά προβολής»: ένα κουμπί-εικονίδιο κάτω από το ζουμ, στο ίδιο στυλ με τα κουμπιά του Leaflet.
+const ResetControl = L.Control.extend({
+  options: { position: 'topleft' },
+  onAdd() {
+    const bar = L.DomUtil.create('div', 'leaflet-bar up-reset');
+    const btn = L.DomUtil.create('button', '', bar);
+    btn.type = 'button';
+    btn.title = t('map.resetView');
+    btn.setAttribute('aria-label', t('map.resetView'));
+    btn.innerHTML =
+      '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.5"/></svg>';
+    L.DomEvent.disableClickPropagation(bar);
+    L.DomEvent.on(btn, 'click', fitAll);
+    return bar;
+  },
+});
 
 onMounted(() => {
   map = L.map(el.value, {
@@ -184,6 +223,7 @@ onMounted(() => {
     markerZoomAnimation: motionOk(),
   });
   L.control.zoom({ zoomInTitle: t('map.zoomIn'), zoomOutTitle: t('map.zoomOut') }).addTo(map);
+  new ResetControl().addTo(map);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -209,21 +249,36 @@ watch(() => [props.places, props.institutions], render);
 
 <template>
   <div class="map-wrap">
-    <div class="pan no-print" role="group" :aria-label="t('map.pan')">
-      <button type="button" class="btn btn-small" @click="pan(0, -150)">↑ {{ t('map.panUp') }}</button>
-      <button type="button" class="btn btn-small" @click="pan(-150, 0)">← {{ t('map.panLeft') }}</button>
-      <button type="button" class="btn btn-small" @click="pan(150, 0)">→ {{ t('map.panRight') }}</button>
-      <button type="button" class="btn btn-small" @click="pan(0, 150)">↓ {{ t('map.panDown') }}</button>
-    </div>
     <div ref="el" class="map" />
     <p class="hint map-hint">{{ t('map.keyboardHint') }}</p>
   </div>
 </template>
 
 <style>
-.map { height: min(70vh, 34rem); min-height: 20rem; border-radius: var(--radius-md); border: 1px solid var(--border-soft); }
-.pan { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
-.map-hint { margin-top: 0.5rem; }
+.map {
+  height: min(72vh, 38rem);
+  min-height: 22rem;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.map-hint { margin-top: var(--space-2); color: var(--text-2); font-size: var(--fs-xs); }
+.up-reset button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: #fff;
+  color: #1f2937;
+  cursor: pointer;
+}
+.up-reset button:hover { background: #f4f4f4; }
+.up-reset button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.up-pin.is-brand { align-items: end; }
+.up-pin.is-brand svg { filter: drop-shadow(0 2px 3px rgb(15 23 42 / 0.35)); }
 .up-pin-wrap { background: transparent; border: 0; }
 .up-pin {
   display: grid;
@@ -246,6 +301,7 @@ watch(() => [props.places, props.institutions], render);
 .map-point-popup a { font-weight: 600; }
 .map-point-popup .btn { justify-self: start; margin-top: 0.25rem; }
 .leaflet-container { font: inherit; }
+.leaflet-container .leaflet-control-attribution { font-size: 0.6875rem; line-height: 1.6; }
 .leaflet-bar a { width: 2.75rem !important; height: 2.75rem !important; line-height: 2.75rem !important; }
 [data-theme='dark'] .leaflet-tile-pane, [data-theme='contrast'] .leaflet-tile-pane { filter: brightness(0.75) contrast(1.1); }
 @media (forced-colors: active) {

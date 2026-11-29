@@ -7,7 +7,7 @@
 
 -- Καθαρισμός δυναμικών δεδομένων (ο κατάλογος ξαναγράφεται με upsert).
 TRUNCATE notification_outbox, incident_events, action_tokens, reports, incidents,
-         qr_reports, abuse_events, outbound_emails, digest_runs RESTART IDENTITY CASCADE;
+         qr_reports, abuse_events, outbound_emails, digest_runs, place_follows, follow_alerts RESTART IDENTITY CASCADE;
 
 -- ---------- Ιδρύματα ----------
 INSERT INTO institutions (slug, short_el, short_en, name_el, name_en, porter_phone, lat, lng, active, left_at)

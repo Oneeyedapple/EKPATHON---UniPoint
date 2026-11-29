@@ -48,35 +48,91 @@ for (const [key, value] of Object.entries(generated)) {
     filled.push(key);
   }
 }
+// Κλειδιά Web Push: μόνο μαζί (το δημόσιο βγαίνει από το ιδιωτικό) και μόνο όταν λείπουν και τα δύο.
+const vapidPub = env.match(/^VAPID_PUBLIC_KEY=(.*)$/m)?.[1]?.trim() ?? '';
+const vapidPriv = env.match(/^VAPID_PRIVATE_KEY=(.*)$/m)?.[1]?.trim() ?? '';
+if (!vapidPub && !vapidPriv) {
+  const { privateKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const jwk = privateKey.export({ format: 'jwk' });
+  const pub = Buffer.concat([Buffer.from([4]), Buffer.from(jwk.x, 'base64url'), Buffer.from(jwk.y, 'base64url')]).toString('base64url');
+  for (const [key, value] of [['VAPID_PUBLIC_KEY', pub], ['VAPID_PRIVATE_KEY', jwk.d]]) {
+    const re = new RegExp(`^${key}=.*$`, 'm');
+    env = re.test(env) ? env.replace(re, `${key}=${value}`) : `${env.replace(/\n?$/, '\n')}${key}=${value}`;
+    filled.push(key);
+  }
+}
 fs.writeFileSync(envPath, env.endsWith('\n') ? env : `${env}\n`);
 say(created ? 'Δημιουργήθηκε το .env με τυχαία μυστικά.' : filled.length ? `Συμπληρώθηκαν στο .env: ${filled.join(', ')}` : 'Το .env υπάρχει ήδη και είναι πλήρες.');
 const read = (k) => env.match(new RegExp(`^${k}=(.*)$`, 'm'))?.[1]?.trim() ?? '';
 
 // ---------- 2. Docker: βάση + Mailpit ----------
-const docker = (args) => spawnSync('docker', args, { cwd: root, stdio: 'inherit', shell: isWin });
-if (spawnSync('docker', ['info'], { stdio: 'ignore', shell: isWin }).status !== 0) {
+// Χωρίς shell: το docker(.exe) βρίσκεται και στα Windows, και αποφεύγουμε το DEP0190 του Node.
+const docker = (args) => spawnSync('docker', args, { cwd: root, stdio: 'inherit' });
+if (spawnSync('docker', ['info'], { stdio: 'ignore' }).status !== 0) {
   fail('Το Docker δεν απαντά. Ανοίξτε το Docker Desktop (να γράφει «Engine running») και ξανατρέξτε npm run setup.');
 }
+// Άλλο container (π.χ. από άλλο project) κρατά ήδη τη θύρα της βάσης; Το λέμε πριν από το compose.
+const dbPort = read('DB_PORT') || '5432';
+const urlPort = (read('DATABASE_URL').match(/@[^:/]+:(\d+)\//) ?? [])[1] ?? '5432';
+if (urlPort !== dbPort) {
+  fail(`Στο .env η DB_PORT (${dbPort}) και η θύρα στο DATABASE_URL (${urlPort}) διαφέρουν. Βάλτε την ίδια και στα δύο.`);
+}
+const ps = spawnSync('docker', ['ps', '--format', '{{.Names}}|{{.Ports}}'], { encoding: 'utf8' });
+const holder = (ps.stdout || '')
+  .split('\n')
+  .map((l) => l.split('|'))
+  .find(([name, ports]) => name && name !== 'unipoint-db-1' && new RegExp(`:${dbPort}->`).test(ports || ''));
+if (holder) {
+  fail(
+    [
+      `Τη θύρα ${dbPort} την κρατά ήδη το container «${holder[0]}» (άλλο project).`,
+      `Είτε σταματήστε το:  docker stop ${holder[0]}`,
+      'είτε βάλτε στο .env μια ελεύθερη θύρα, ίδια και στα δύο σημεία (π.χ. 5434):',
+      '  DB_PORT=5434',
+      '  DATABASE_URL=postgres://unipoint:unipoint@localhost:5434/unipoint',
+    ].join('\n'),
+  );
+}
+
 say('Ξεκινούν η βάση (PostgreSQL 16) και το Mailpit στο Docker…');
-if (docker(['compose', 'up', '-d', 'db', 'mailpit']).status !== 0) fail('Απέτυχε το docker compose up.');
+if (docker(['compose', 'up', '-d', 'db', 'mailpit']).status !== 0) {
+  fail(
+    [
+      'Απέτυχε το docker compose up.',
+      'Συνήθως σημαίνει ότι κάτι άλλο κρατά τη θύρα 5432 (βάση) ή 8025/1025 (Mailpit):',
+      '  · άλλα containers από παλιό φάκελο:  docker ps   και μετά  docker stop <όνομα>',
+      '  · PostgreSQL εγκατεστημένη στα Windows: βάλτε ελεύθερη θύρα (π.χ. 5434) στο DB_PORT και στο DATABASE_URL του .env.',
+      'Δείτε το ακριβές μήνυμα πιο πάνω (π.χ. «port is already allocated»).',
+    ].join('\n'),
+  );
+}
 
 // ---------- 3. Αναμονή για τη βάση ----------
 const { default: pg } = await import('pg');
 say('Περιμένω τη βάση να είναι έτοιμη…');
 let ready = false;
+let lastError = null;
 for (let i = 0; i < 60 && !ready; i++) {
   const c = new pg.Client({ connectionString: read('DATABASE_URL') || 'postgres://unipoint:unipoint@localhost:5432/unipoint' });
   try {
     await c.connect();
     await c.query('SELECT 1');
     ready = true;
-  } catch {
+  } catch (err) {
+    lastError = err;
+    // Απαντά βάση, αλλά όχι η δική μας (άλλος κωδικός ή χωρίς βάση «unipoint»): δεν έχει νόημα να περιμένουμε.
+    if (err.code === '28P01' || err.code === '3D000') break;
     await new Promise((r) => setTimeout(r, 1000));
   } finally {
     await c.end().catch(() => {});
   }
 }
-if (!ready) fail('Η βάση δεν απάντησε σε 60″. Δείτε: docker compose logs db');
+if (!ready && (lastError?.code === '28P01' || lastError?.code === '3D000')) {
+  fail(
+    `Στη θύρα ${dbPort} απαντά ΑΛΛΗ βάση (${lastError.message}). Βάλτε ελεύθερη θύρα στο DB_PORT και στο DATABASE_URL του .env (π.χ. 5434) και ξανατρέξτε npm run setup.`,
+  );
+}
+if (!ready) fail(`Η βάση δεν απάντησε σε 60″ (${lastError?.message ?? 'χωρίς απάντηση'}). Δείτε: docker compose logs db`);
 
 // ---------- 4. Migrations + δεδομένα επίδειξης ----------
 const { migrate } = await import('../backend/src/scripts/migrate.js');

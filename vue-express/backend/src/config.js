@@ -28,6 +28,10 @@ export const config = {
   smtpUrl: process.env.SMTP_URL || '',
   emailFrom: process.env.EMAIL_FROM || 'UniPoint <no-reply@unipoint.local>',
   opsEmail: process.env.OPS_EMAIL || 'ops@demo.unipoint',
+  // Web Push (VAPID). Χωρίς κλειδιά, οι ειδοποιήσεις γίνονται μόνο με email.
+  vapidPublicKey: process.env.VAPID_PUBLIC_KEY || '',
+  vapidPrivateKey: process.env.VAPID_PRIVATE_KEY || '',
+  vapidSubject: process.env.VAPID_SUBJECT || `mailto:${process.env.OPS_EMAIL || 'ops@demo.unipoint'}`,
   turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || '',
   turnstileSecret: process.env.TURNSTILE_SECRET_KEY || '',
   schedulerEnabled: bool(process.env.SCHEDULER_ENABLED, true),

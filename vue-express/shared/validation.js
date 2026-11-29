@@ -118,3 +118,24 @@ export function fieldErrors(error) {
   }
   return out;
 }
+
+// «Ακολουθήστε ένα σημείο». Email με διπλή επιβεβαίωση ή συνδρομή web push (endpoint + κλειδιά του browser).
+export const FOLLOW_MODES = ['until_fixed', 'all'];
+const b64url = z.string().regex(/^[A-Za-z0-9_-]+={0,2}$/).max(200);
+export const followSchema = z
+  .object({
+    placeCode,
+    channel: z.enum(['email', 'push']),
+    mode: z.enum(FOLLOW_MODES).optional().default('all'),
+    email: z.string().trim().toLowerCase().max(254, 'errors.badEmail').email('errors.badEmail').optional(),
+    push: z
+      .object({
+        endpoint: z.url({ protocol: /^https$/ }).max(1000),
+        keys: z.object({ p256dh: b64url, auth: b64url }),
+      })
+      .optional(),
+    lang: z.enum(['el', 'en']).optional().default('el'),
+    hp: z.string().optional().default(''),
+  })
+  .refine((f) => f.channel !== 'email' || f.email, { message: 'errors.emailRequired', path: ['email'] })
+  .refine((f) => f.channel !== 'push' || f.push, { message: 'errors.pushUnavailable', path: ['push'] });

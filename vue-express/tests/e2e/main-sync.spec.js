@@ -74,7 +74,8 @@ test('κατάλογος κτιρίου: μόνο τα νέα σημεία, με
 test('χάρτης: εστίαση στο Τμήμα Πληροφορικής, pins-κουμπιά, Enter / Esc με επιστροφή εστίασης', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'ίδια λογική· στο κινητό ελέγχεται από τη λίστα');
   await page.goto('/map');
-  await expect(page.getByText('Τμήμα Πληροφορικής και Τηλεπικοινωνιών ΕΚΠΑ')).toBeVisible();
+  const scope = page.getByRole('navigation', { name: 'Τι δείχνει ο χάρτης' });
+  await expect(scope.getByRole('link', { name: 'Τμήμα Πληροφορικής ΕΚΠΑ' })).toHaveAttribute('aria-current', 'true');
   const pin = page.getByRole('button', { name: /^Αμφιθέατρο, Ισόγειο, Προαύλιος χώρος/ });
   await expect(pin).toBeVisible();
   await expect(pin).toHaveAttribute('aria-expanded', 'false');
@@ -94,9 +95,12 @@ test('χάρτης: εστίαση στο Τμήμα Πληροφορικής, p
   await expect(page).toHaveURL(/\/p\/EKPA-DI-AMPH$/);
 
   await page.goto('/map');
-  await page.getByRole('link', { name: 'Προβολή όλων των ιδρυμάτων' }).click();
+  await page.getByRole('navigation', { name: 'Τι δείχνει ο χάρτης' }).getByRole('link', { name: 'Όλα τα ιδρύματα' }).click();
   await expect(page).toHaveURL(/scope=all/);
-  await expect(page.getByText('Όλα τα ιδρύματα')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Όλα τα ιδρύματα' })).toHaveAttribute('aria-current', 'true');
+  // Χωρίς κουμπιά-κείμενα μετακίνησης· υπάρχει «Επαναφορά προβολής».
+  await expect(page.getByRole('button', { name: /Πάνω|Αριστερά/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Επαναφορά προβολής' })).toBeVisible();
 });
 
 test('λίστα του Τμήματος: όλα τα σημεία από τον σύνδεσμο του χάρτη', async ({ page }) => {
@@ -104,4 +108,37 @@ test('λίστα του Τμήματος: όλα τα σημεία από τον
   await expect(page.locator('h1')).toHaveText('Όλα τα σημεία');
   await expect(page.getByRole('link', { name: 'Τουαλέτες προαυλίου' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ανελκυστήρας Ιατρικής' })).toHaveCount(0);
+});
+
+test('λίστες επιλογής: δικό μας στυλ, πλήρως με πληκτρολόγιο (ARIA select-only combobox)', async ({ page }) => {
+  await page.goto('/list');
+  const inst = page.getByRole('combobox', { name: 'Ίδρυμα' });
+  await expect(inst).toHaveText(/Όλα/);
+  await expect(page.locator('select')).toHaveCount(0);
+  await inst.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(inst).toHaveAttribute('aria-expanded', 'true');
+  const list = page.getByRole('listbox', { name: 'Ίδρυμα' });
+  await expect(list.getByRole('option')).toHaveCount(3);
+  await page.keyboard.press('End');
+  await expect(inst).toHaveAttribute('aria-activedescendant', /f-inst-opt-2/);
+  await page.keyboard.press('Enter');
+  await expect(inst).toHaveAttribute('aria-expanded', 'false');
+  await expect(inst).toBeFocused();
+  await expect(page).toHaveURL(/institution=/);
+  // Esc κλείνει χωρίς αλλαγή· πληκτρολόγηση βρίσκει επιλογή.
+  const before = await inst.innerText();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Escape');
+  await expect(inst).toHaveText(before);
+  // Αναζήτηση με πληκτρολόγηση (στα αγγλικά: το Playwright δεν στέλνει keydown για ελληνικούς χαρακτήρες).
+  await page.goto('/en/list');
+  const cat = page.getByRole('combobox', { name: 'Category' });
+  await cat.focus();
+  await page.keyboard.press('r');
+  await expect(cat).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Enter');
+  await expect(cat).toHaveText('Ramp');
+  await expect(page).toHaveURL(/category=ramp/);
 });

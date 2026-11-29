@@ -13,6 +13,8 @@ import PageState from '@/components/layout/PageState.vue';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.vue';
 import StatusBadge from '@/components/status/StatusBadge.vue';
 import OfficialTag from '@/components/status/OfficialTag.vue';
+import AppIcon from '@/components/AppIcon.vue';
+import FollowPlace from '@/components/follow/FollowPlace.vue';
 
 const route = useRoute();
 const code = () => String(route.params.code).toUpperCase();
@@ -80,23 +82,24 @@ useLive('place', (d) => {
           { label: p.floor ? pick(p.floor.name) : pick(p.name) },
         ]"
       />
+      <!-- Τύπος σημείου ως μικρή ετικέτα πάνω από τον τίτλο. -->
+      <p class="type-chip"><AppIcon :name="p.type" size="1.125rem" />{{ t(`placeTypes.${p.type}`) }}</p>
       <!-- Ο τίτλος διαβάζεται μαζί με το πού βρίσκεται και την κατάσταση. -->
       <h1 aria-describedby="point-context point-status">{{ pick(p.name) }}</h1>
       <p v-if="p.hint" class="hint-line">{{ pick(p.hint) }}</p>
       <p id="point-context" class="muted subtitle">{{ subtitle }}</p>
 
       <!-- Κάρτα κατάστασης -->
-      <section class="card status-card" :class="`tone-${LEVEL_STYLE[p.level].tone}`" aria-labelledby="status-title">
+      <section class="bento-tile status-tile status-card" :class="`st-${LEVEL_STYLE[p.level].tone}`" aria-labelledby="status-title">
         <h2 id="status-title" class="sr-only">{{ t('place.officialLabel') }}</h2>
         <p><span id="point-status"><StatusBadge :level="p.level" /></span></p>
         <p>{{ levelHelp }}</p>
         <template v-if="inc">
           <p v-if="inc.officialStatus !== 'new'">
-            <OfficialTag :status="inc.officialStatus" with-label /> <span class="muted">{{ t(`status.${inc.officialStatus}.help`) }}</span>
+            <OfficialTag :status="inc.officialStatus" with-label />
           </p>
           <p v-else class="muted">{{ t('status.new.help') }}</p>
           <ul class="plain meta">
-            <li>{{ t('place.lastReport', { time: ago(inc.lastReportAt) }) }}</li>
             <li v-if="inc.sentAt">{{ t('place.sentTo', { time: timeOf(inc.sentAt) }) }}</li>
             <li v-if="inc.eta">{{ t('place.eta', { date: dateOf(inc.eta) }) }}</li>
           </ul>
@@ -167,6 +170,9 @@ useLive('place', (d) => {
         </div>
       </template>
 
+      <!-- Ειδοποιήσεις: μόνο όταν το ίδρυμα συμμετέχει ακόμη. -->
+      <FollowPlace v-if="p.institution.active" :code="p.code" :has-problem="Boolean(inc)" />
+
       <section aria-labelledby="history-title">
         <h2 id="history-title">{{ t('place.history') }}</h2>
         <ol v-if="p.history.length" class="timeline">
@@ -190,8 +196,24 @@ useLive('place', (d) => {
 .room-q h2 { margin-bottom: var(--space-3); }
 .room-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3); }
 .room-thanks:empty { margin: 0; }
-.status-card { margin: 1rem 0; }
-.status-card p:last-child { margin-bottom: 0; }
+.type-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 0 var(--space-2);
+  padding: 0.25rem 0.625rem 0.25rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--tint-blue);
+  color: var(--primary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.status-tile { margin: var(--space-5) 0; border-left: 1px solid transparent; }
+.status-tile p:last-child { margin-bottom: 0; }
+.status-tile :deep(.badge) { font-size: var(--fs-md); padding: 0.375rem 0.875rem; }
+.st-ok { background: var(--tint-green); border-color: transparent; }
+.st-warn { background: var(--tint-warm); border-color: transparent; }
+.st-danger { background: var(--danger-soft); border-color: transparent; }
 .meta li { margin: 0.2rem 0; }
 .note { margin-top: 0.75rem; }
 .qr-link { margin-top: 1.5rem; }

@@ -8,6 +8,7 @@ import { usePlace } from '@/composables/usePlace';
 import { useSubmitReport } from '@/composables/useSubmitReport';
 import { ago } from '@/utils/format';
 import PageState from '@/components/layout/PageState.vue';
+import StepProgress from '@/components/report/StepProgress.vue';
 
 const router = useRouter();
 const { code, place, error, loading, load, placeLabel } = usePlace();
@@ -18,7 +19,7 @@ const next = () => router.push(lp(`/p/${code()}/report/category`));
 </script>
 
 <template>
-  <p class="muted">{{ t('report.step', { n: 1 }) }}</p>
+  <StepProgress :step="1" />
   <PageState :loading="loading && !place" :error="error" @retry="load">
     <template v-if="place">
       <template v-if="place.incident">

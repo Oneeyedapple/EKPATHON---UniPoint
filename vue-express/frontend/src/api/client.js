@@ -49,3 +49,4 @@ export const post = (path, body = {}) => request('POST', path, { body });
 export const patch = (path, body = {}) => request('PATCH', path, { body }).then((r) => r.data);
 export const put = (path, body = {}) => request('PUT', path, { body }).then((r) => r.data);
 export const apiBase = BASE;
+export const del = (path) => request('DELETE', path).then((r) => r.data);

@@ -28,6 +28,7 @@ const groups = computed(() => {
 
 <template>
   <h1>{{ filters.show === 'all' ? t('list.allPlaces') : t('list.title') }}</h1>
+  <p class="lead">{{ t('list.lead') }}</p>
   <PlaceFilters v-model="filters" :institutions="institutions.data.value || []" with-sort />
   <p class="muted" aria-live="off">{{ t(filters.show === 'all' ? 'map.campusCount' : 'map.count', { n: places.data.value?.length ?? 0 }) }}</p>
 

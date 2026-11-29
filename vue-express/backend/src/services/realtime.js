@@ -5,6 +5,7 @@ import pg from 'pg';
 import { config } from '../config.js';
 import { pool } from '../db.js';
 import { publicPlace } from './placeView.js';
+import { scheduleFollowRun } from './follows.js';
 
 const clients = { public: new Set(), ops: new Set() };
 let listener = null;
@@ -53,6 +54,8 @@ async function onNotify(msg) {
     const data = { change: payload.change, place: publicPlace(rows[0]) };
     broadcast('public', 'place', data);
     broadcast('ops', 'place', data);
+  } else if (payload.t === 'follow') {
+    scheduleFollowRun();
   } else if (payload.t === 'qr' || payload.t === 'inbox') {
     broadcast('ops', payload.t, {});
   }

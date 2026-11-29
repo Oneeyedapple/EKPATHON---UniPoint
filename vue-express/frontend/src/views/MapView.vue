@@ -40,7 +40,6 @@ const listQuery = computed(() =>
     ? { path: lp('/list'), query: { ...CAMPUS, show: 'all' } }
     : { path: lp('/list'), query: Object.fromEntries(Object.entries(route.query).filter(([k]) => k !== 'scope')) },
 );
-const scopeLink = computed(() => ({ path: lp('/map'), query: campus.value ? { scope: 'all' } : {} }));
 
 const nav = (e) => router.push(e.detail);
 onMounted(() => window.addEventListener('up-navigate', nav));
@@ -49,11 +48,16 @@ onBeforeUnmount(() => window.removeEventListener('up-navigate', nav));
 
 <template>
   <h1>{{ t('map.title') }}</h1>
-  <p v-if="appConfig.demoMode" class="scope">
-    <strong>{{ campus ? t('map.campusScope') : t('map.allScope') }}</strong> ·
-    <RouterLink :to="scopeLink">{{ campus ? t('map.showAll') : t('map.focusCampus') }}</RouterLink>
-  </p>
-  <p>{{ campus ? t('map.campusLead') : t('map.lead') }} <RouterLink :to="listQuery">{{ t('map.asList') }}</RouterLink></p>
+  <!-- Τι δείχνει ο χάρτης: δύο σύνδεσμοι σε μορφή «segmented control» (το ενεργό με aria-current). -->
+  <nav v-if="appConfig.demoMode" class="scope-switch" :aria-label="t('map.scopeLabel')">
+    <RouterLink :to="{ path: lp('/map') }" class="scope-opt" :aria-current="campus ? 'true' : undefined">
+      {{ t('map.campusScopeShort') }}
+    </RouterLink>
+    <RouterLink :to="{ path: lp('/map'), query: { scope: 'all' } }" class="scope-opt" :aria-current="!campus ? 'true' : undefined">
+      {{ t('map.allScope') }}
+    </RouterLink>
+  </nav>
+  <p class="map-lead">{{ campus ? t('map.campusLead') : t('map.lead') }} <RouterLink :to="listQuery">{{ t('map.asList') }}</RouterLink></p>
   <PlaceFilters v-if="!campus" v-model="filters" :institutions="institutions.data.value || []" />
   <StatusLegend />
 
@@ -89,10 +93,37 @@ onBeforeUnmount(() => window.removeEventListener('up-navigate', nav));
 
 <style scoped>
 .split { display: grid; gap: 1rem; }
-.split-list h2 { margin-top: 0; font-size: 1.1rem; }
+.split-list h2 { margin: 0 0 var(--space-2); font-size: var(--fs-sm); font-weight: 700; color: var(--text-2); letter-spacing: 0.04em; text-transform: uppercase; }
 @media (min-width: 60rem) {
   .split { grid-template-columns: minmax(18rem, 1fr) 2fr; align-items: start; }
+  /* Ο χάρτης μένει ορατός όσο κυλά η λίστα. */
+  .split-map { position: sticky; top: calc(var(--sticky-header-h, 0px) + var(--space-4)); }
 }
+.map-lead { color: var(--text-2); margin: 0 0 var(--space-4); }
+.scope-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0 0 var(--space-3);
+  padding: 0.25rem;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.scope-opt {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 var(--space-4);
+  border-radius: calc(var(--radius-md) - 0.25rem);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+.scope-opt:hover { color: var(--text); background: var(--surface); }
+.scope-opt[aria-current='true'] { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+:root[data-theme='contrast'] .scope-opt[aria-current='true'] { outline: 2px solid #ff0; }
 /* Στο κινητό ο χάρτης πρώτα οπτικά; όχι: η λίστα μένει πρώτη και στη σειρά εστίασης. */
 .list-only-note { display: none; }
 :root[data-a11y-list-only='on'] .list-only-note { display: block; }

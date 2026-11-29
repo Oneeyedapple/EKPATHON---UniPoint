@@ -155,7 +155,19 @@ async function forgot() {
 </template>
 
 <style scoped>
-.narrow { max-width: 28rem; }
+.narrow {
+  max-width: 28rem;
+  margin-top: var(--space-10);
+  padding: var(--space-8) var(--space-6);
+  border: 1px solid var(--border-soft);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+.narrow :deep(h1) { font-size: var(--fs-2xl); }
+@media (max-width: 35.99rem) {
+  .narrow { margin-top: var(--space-4); padding: var(--space-6) var(--space-4); border-radius: 1rem; }
+}
 .qr { width: 12rem; height: 12rem; background: #fff; padding: 0.5rem; border-radius: 0.5rem; }
 .qr :deep(svg) { width: 100%; height: 100%; }
 .key { font-size: 1.05rem; letter-spacing: 0.05em; word-break: break-all; }
