@@ -22,13 +22,20 @@ import { LEVEL_STYLE } from '@unipoint/shared/status';
 import { t, pick, lp } from '@/i18n';
 import { motionOk } from '@/composables/useA11ySettings';
 import { pinSvg } from '@/brand/mark';
+import AppIcon from '@/components/AppIcon.vue';
 
 const props = defineProps({
   places: { type: Array, default: () => [] },
   institutions: { type: Array, default: () => [] },
   // Μέγιστο ζουμ του αρχικού κάδρου (19 για ένα κτίριο, 16 για όλη την Αθήνα).
   maxFitZoom: { type: Number, default: 16 },
+  // Πού είναι οι ίδιες πληροφορίες χωρίς χάρτη (για το μήνυμα «ο χάρτης χρειάζεται σύνδεση»).
+  listTo: { type: [String, Object], default: null },
 });
+
+// Χωρίς internet τα πλακίδια του χάρτη δεν φορτώνουν (γκρι φόντο): το λέμε καθαρά και δείχνουμε τη λίστα.
+const tilesDown = ref(false);
+let tileErrors = 0;
 
 const el = ref(null);
 let map = null;
@@ -227,7 +234,16 @@ onMounted(() => {
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  }).addTo(map);
+  })
+    .on('tileerror', () => {
+      tileErrors += 1;
+      if (tileErrors >= 3) tilesDown.value = true;
+    })
+    .on('tileload', () => {
+      tileErrors = 0;
+      tilesDown.value = false;
+    })
+    .addTo(map);
   map.getContainer().setAttribute('aria-label', t('map.title'));
   // Σύνδεσμοι μέσα στα popups: πλοήγηση χωρίς ανανέωση σελίδας.
   map.getContainer().addEventListener('click', (e) => {
@@ -250,11 +266,21 @@ watch(() => [props.places, props.institutions], render);
 <template>
   <div class="map-wrap">
     <div ref="el" class="map" />
+    <p v-if="tilesDown" class="map-offline">
+      <AppIcon name="alert-triangle" size="1.125rem" />
+      <span>
+        {{ t('map.tilesDown') }}
+        <RouterLink v-if="listTo" :to="listTo">{{ t('map.tilesDownList') }}</RouterLink>
+      </span>
+    </p>
     <p class="hint map-hint">{{ t('map.keyboardHint') }}</p>
   </div>
 </template>
 
 <style>
+.map-wrap { position: relative; }
+.map-offline { position: absolute; z-index: 500; top: var(--space-3); left: 50%; transform: translateX(-50%); width: min(92%, 34rem); display: flex; gap: 0.5rem; align-items: flex-start; margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface); color: var(--text); border: 2px solid var(--warn); box-shadow: var(--shadow-md, 0 4px 16px rgb(0 0 0 / 0.12)); }
+.map-offline svg { flex: none; color: var(--warn); margin-top: 0.15rem; }
 .map {
   height: min(72vh, 38rem);
   min-height: 22rem;

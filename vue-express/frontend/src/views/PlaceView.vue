@@ -17,6 +17,7 @@ import AppIcon from '@/components/AppIcon.vue';
 import FollowPlace from '@/components/follow/FollowPlace.vue';
 import ReliabilityTile from '@/components/place/ReliabilityTile.vue';
 import { getDraft, saveDraft } from '@/utils/reportDraft';
+import LiveStatus from '@/components/layout/LiveStatus.vue';
 
 const route = useRoute();
 const code = () => String(route.params.code).toUpperCase();
@@ -61,7 +62,7 @@ watch(() => route.params.code, () => {
   api.load();
 });
 useLive('place', (d) => {
-  if (d.place?.code === code()) api.load();
+  if (d.resync || d.place?.code === code()) api.load();
 });
 
 // «28 Νοε, 03:04–03:25» (ίδια μέρα) ή «28 Νοε, 23:50 – 29 Νοε, 00:10».
@@ -128,6 +129,7 @@ function otherAfterFix() {
         <p v-else-if="p.recentlyClosed" class="muted">
           {{ t('place.recentlyClosed', { status: t(`status.${p.recentlyClosed.status}.label`), time: ago(p.recentlyClosed.at) }) }}
         </p>
+        <LiveStatus class="status-live" />
       </section>
 
       <p v-if="!p.institution.active" class="callout callout-warn">

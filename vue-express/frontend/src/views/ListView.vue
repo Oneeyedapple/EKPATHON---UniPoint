@@ -9,6 +9,7 @@ import PlaceFilters from '@/components/PlaceFilters.vue';
 import PageState from '@/components/layout/PageState.vue';
 import StatusBadge from '@/components/status/StatusBadge.vue';
 import OfficialTag from '@/components/status/OfficialTag.vue';
+import LiveStatus from '@/components/layout/LiveStatus.vue';
 
 const { filters, places, institutions } = useOpenPlaces();
 usePageTitle(() => (filters.show === 'all' ? t('list.allPlaces') : t('list.title')));
@@ -29,6 +30,7 @@ const groups = computed(() => {
 <template>
   <h1>{{ filters.show === 'all' ? t('list.allPlaces') : t('list.title') }}</h1>
   <p class="lead">{{ t('list.lead') }}</p>
+  <LiveStatus class="page-live" />
   <PlaceFilters v-model="filters" :institutions="institutions.data.value || []" with-sort />
   <p class="muted" aria-live="off">{{ t(filters.show === 'all' ? 'map.campusCount' : 'map.count', { n: places.data.value?.length ?? 0 }) }}</p>
 

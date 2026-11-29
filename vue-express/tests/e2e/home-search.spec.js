@@ -96,3 +96,9 @@ test('καρτέλα του browser: στην αρχική μόνο «UniPoint»
   await page.goto('/index');
   await expect(page).toHaveTitle('Δείκτης Ανταπόκρισης – UniPoint');
 });
+
+test('κάρτες ιδρυμάτων: δεν ισχυρίζονται «λειτουργούν», μόνο ό,τι ξέρουμε («χωρίς αναφερόμενο πρόβλημα»)', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.it-text').first()).toHaveText(/\d+\/\d+ χωρίς αναφερόμενο πρόβλημα/);
+  await expect(page.getByText(/σημεία λειτουργούν/)).toHaveCount(0);
+});

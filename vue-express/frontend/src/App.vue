@@ -1,10 +1,13 @@
 <script setup>
-import { computed, onMounted, onBeforeUnmount, ref } from 'vue';
+import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue';
+import AppIcon from '@/components/AppIcon.vue';
 import { useRoute } from 'vue-router';
 import { t } from '@/i18n';
 import { announce } from '@/composables/core';
 import { flush } from '@/utils/offlineQueue';
 import SiteHeader from '@/components/layout/SiteHeader.vue';
+import { liveStatus } from '@/composables/useLive';
+import { timeOf } from '@/utils/format';
 import SiteFooter from '@/components/layout/SiteFooter.vue';
 import TabBar from '@/components/layout/TabBar.vue';
 import LiveRegion from '@/components/a11y/LiveRegion.vue';
@@ -55,6 +58,15 @@ onBeforeUnmount(() => {
   window.removeEventListener('online', onOnline);
   window.removeEventListener('offline', onOffline);
 });
+
+// Ζωντανή σύνδεση: η απώλεια και η επαναφορά ανακοινώνονται ΜΙΑ φορά (όχι σε κάθε παλμό).
+watch(
+  () => liveStatus.state,
+  (now, was) => {
+    if (now === 'offline' && was === 'live') announce(t('live.lostMsg'), 'assertive');
+    if (now === 'live' && was === 'offline') announce(t('live.backMsg'));
+  },
+);
 </script>
 
 <template>
@@ -67,6 +79,14 @@ onBeforeUnmount(() => {
   <TabBar v-if="!bare" class="no-print" />
   <p v-if="!online" class="offline-bar" role="status">{{ t('app.offline') }}</p>
 
+  <!-- Χωρίς ζωντανή σύνδεση (το δίκτυο της συσκευής δουλεύει, ο server όχι): ορατό σε κάθε σελίδα, ώστε κανείς να μη βασιστεί σε παλιά στοιχεία. -->
+  <section v-if="online && liveStatus.used && liveStatus.state === 'offline'" class="offline-banner" :aria-label="t('live.region')">
+    <AppIcon name="alert-triangle" size="1.125rem" />
+    <p>
+      <strong>{{ t('live.bannerTitle') }}</strong>
+      {{ liveStatus.offlineSince ? t('live.banner', { time: timeOf(liveStatus.offlineSince) }) : t('live.bannerNoTime') }}
+    </p>
+  </section>
   <main id="main" tabindex="-1" :class="['site-main', { 'has-tabbar': !bare }]">
     <div v-if="bare" class="bare-wrap"><RouterView /></div>
     <RouterView v-else-if="fullBleed" />
@@ -90,6 +110,9 @@ onBeforeUnmount(() => {
   padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-weight: 700;
 }
 .skip-link:focus { top: var(--space-2); color: var(--primary-text); }
+.offline-banner { display: flex; gap: 0.6rem; align-items: flex-start; padding: var(--space-3) var(--space-4); background: var(--warn-soft); color: var(--text); border-bottom: 2px solid var(--warn); }
+.offline-banner p { margin: 0; max-width: 72ch; }
+.offline-banner :deep(svg) { flex: none; color: var(--warn); margin-top: 0.15rem; }
 .skip-taball { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 /* Κείμενο που έγινε στάση του Tab: ίδια, σαφής ένδειξη εστίασης με τα κουμπιά. */
 [data-tabtext]:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }

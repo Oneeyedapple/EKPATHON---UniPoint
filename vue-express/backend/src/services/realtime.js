@@ -32,8 +32,9 @@ export function sseHandler(channel) {
     res.write('retry: 5000\n\n');
     send(res, 'hello', { at: new Date().toISOString() });
     clients[channel].add(res);
-    // Παλμός κάθε 25″ ώστε proxies να μην κλείνουν τη σύνδεση.
-    const ping = setInterval(() => res.write(': ping\n\n'), 25000);
+    // Παλμός κάθε 25″: κρατά ανοιχτή τη σύνδεση (proxies) ΚΑΙ επιβεβαιώνει στον browser ότι τα στοιχεία
+    // είναι τρέχοντα («Ζωντανά · ενημερώθηκε 09:42»).
+    const ping = setInterval(() => send(res, 'ping', { at: new Date().toISOString() }), 25000);
     req.on('close', () => {
       clearInterval(ping);
       clients[channel].delete(res);

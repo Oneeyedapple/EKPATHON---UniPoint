@@ -18,7 +18,7 @@ const api = useApi(() => get('/staff/incidents', f));
 onMounted(() => api.load());
 watch(f, () => api.load());
 useLive('place', (d) => {
-  if (staff.me?.role === 'ops' || d.place?.institution.slug === staff.me?.institution?.slug) api.load();
+  if (d.resync || staff.me?.role === 'ops' || d.place?.institution.slug === staff.me?.institution?.slug) api.load();
 });
 </script>
 

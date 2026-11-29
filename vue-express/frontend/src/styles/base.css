@@ -506,3 +506,7 @@ details.faq > summary::after {
 details.faq[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
 details.faq > summary:hover { background: var(--surface-hover); border-radius: var(--radius-md); }
 details.faq > p { margin: 0; padding: 0 var(--space-4) var(--space-4); color: var(--text-2); }
+
+/* Ένδειξη «Ζωντανά» κάτω από τον τίτλο των σελίδων με δεδομένα. */
+.page-live { margin: calc(-1 * var(--space-2)) 0 var(--space-4); }
+.status-live { display: flex; margin-top: var(--space-3); }

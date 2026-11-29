@@ -31,7 +31,7 @@ watch(inc, (v) => {
   }
 });
 useLive('place', (d) => {
-  if (d.place?.incident?.id === route.params.id || d.place?.code === inc.value?.place.code) api.load();
+  if (d.resync || d.place?.incident?.id === route.params.id || d.place?.code === inc.value?.place.code) api.load();
 });
 
 async function change(body, message) {

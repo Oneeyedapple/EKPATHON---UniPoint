@@ -12,6 +12,7 @@ import Breadcrumbs from '@/components/layout/Breadcrumbs.vue';
 import StatusBadge from '@/components/status/StatusBadge.vue';
 import OfficialTag from '@/components/status/OfficialTag.vue';
 import AppIcon from '@/components/AppIcon.vue';
+import LiveStatus from '@/components/layout/LiveStatus.vue';
 
 const route = useRoute();
 const MECHANICAL = ['elevator', 'stairlift', 'escalator'];
@@ -24,7 +25,7 @@ usePageTitle(() => (b.value?.building ? pick(b.value.building.name) : t('common.
 onMounted(() => api.load());
 watch(() => route.fullPath, () => api.load());
 useLive('place', (d) => {
-  if (d.place?.building.slug === route.params.building) api.load();
+  if (d.resync || d.place?.building.slug === route.params.building) api.load();
 });
 </script>
 
@@ -38,6 +39,7 @@ useLive('place', (d) => {
   />
   <h1>{{ b?.building ? pick(b.building.name) : api.error.value ? t('notFound.title') : t('common.loading') }}</h1>
   <p v-if="b?.building && pick(b.building.dept)" class="muted">{{ pick(b.building.dept) }}</p>
+  <LiveStatus class="page-live" />
 
   <PageState :loading="api.loading.value && !b" :error="api.error.value" :empty="b && !total" :empty-text="t('catalog.emptyBuilding')" @retry="api.load()">
     <section v-for="f in b?.floors || []" :key="String(f.level)" :aria-labelledby="`floor-${f.level}`">

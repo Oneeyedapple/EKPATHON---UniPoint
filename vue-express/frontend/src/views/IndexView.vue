@@ -9,12 +9,13 @@ import { minutesHuman, dateOf } from '@/utils/format';
 import PageState from '@/components/layout/PageState.vue';
 import UiSelect from '@/components/ui/UiSelect.vue';
 import { vScrollRegion } from '@/utils/scrollRegion';
+import LiveStatus from '@/components/layout/LiveStatus.vue';
 
 usePageTitle(() => t('index.title'));
 const api = useApi(() => get('/index'));
 onMounted(() => api.load());
 useLive('place', (d) => {
-  if (d.change === 'status' || d.change === 'closed') api.load();
+  if (d.resync || d.change === 'status' || d.change === 'closed') api.load();
 });
 
 const cols = [
@@ -107,6 +108,7 @@ function sortBy(key) {
   <p v-if="api.data.value?.demo" class="callout callout-warn">{{ t('index.demo') }}</p>
   <h1>{{ t('index.title') }}</h1>
   <p class="lead">{{ t('index.lead') }}</p>
+  <LiveStatus class="page-live" />
   <PageState :loading="api.loading.value && !api.data.value" :error="api.error.value" @retry="api.load()">
     <div class="rank-grid">
       <section v-for="k in rankings" :key="k.id" class="bento-tile" :aria-labelledby="`rank-${k.id}`">

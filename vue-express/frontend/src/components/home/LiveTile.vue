@@ -10,6 +10,7 @@ import { useLive } from '@/composables/useLive';
 import { ago } from '@/utils/format';
 import StatusBadge from '@/components/status/StatusBadge.vue';
 import AppIcon from '@/components/AppIcon.vue';
+import LiveStatus from '@/components/layout/LiveStatus.vue';
 
 const props = defineProps({ institutions: { type: Array, default: null } });
 
@@ -51,14 +52,13 @@ onBeforeUnmount(() => clearTimeout(pending));
 <template>
   <section class="bento-tile tile-live" aria-labelledby="live-title">
     <div class="live-head">
-      <h2 id="live-title" class="bento-label">
-        <span class="live-dot" aria-hidden="true"></span>{{ t('home.liveTitle') }}
-      </h2>
+      <h2 id="live-title" class="bento-label">{{ t('home.liveTitle') }}</h2>
       <RouterLink :to="lp('/list')" class="live-all">
         {{ t('home.liveAll') }} <AppIcon name="arrow-right" size="1rem" />
       </RouterLink>
     </div>
 
+    <LiveStatus dark class="live-state" />
     <p class="live-number">
       <span class="live-n">{{ open ?? '–' }}</span>
       <span class="live-label">{{ t('home.statOpen', { n: open ?? 0 }) }}</span>
@@ -92,7 +92,7 @@ onBeforeUnmount(() => clearTimeout(pending));
 }
 .live-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
 .tile-live .bento-label { color: var(--tint-ink-text-2); display: inline-flex; align-items: center; gap: 0.5rem; }
-.live-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 4px rgb(74 222 128 / 0.15); }
+.live-state { margin-top: var(--space-2); }
 .live-all {
   display: inline-flex;
   align-items: center;

@@ -129,8 +129,8 @@
     "recentTitle": "Recent reports",
     "recentLead": "Places with an open problem right now. This list updates by itself.",
     "recentAll": "All open problems",
-    "recentEmpty": "Everything works",
-    "recentEmptyText": "Every place we monitor is working, according to reports.",
+    "recentEmpty": "No open problems",
+    "recentEmptyText": "No place has a reported problem right now.",
     "metricBuildings": {
       "one": "building",
       "other": "buildings"
@@ -155,7 +155,7 @@
       "Pick the problem",
       "Everyone is informed"
     ],
-    "healthShort": "{ok}/{total} places working",
+    "healthShort": "{ok}/{total} with no reported problem",
     "liveChanged": {
       "one": "Update: 1 open problem now.",
       "other": "Update: {n} open problems now.",
@@ -467,14 +467,16 @@
     "pinInstitution": "{institution}. {level}",
     "resetView": "Reset view",
     "scopeLabel": "What the map shows",
-    "campusScopeShort": "NKUA Informatics"
+    "campusScopeShort": "NKUA Informatics",
+    "tilesDown": "The map needs an internet connection to show the streets. The same information is in the list.",
+    "tilesDownList": "See the list"
   },
   "list": {
     "title": "List of open problems",
     "empty": "There is no reported problem with these filters.",
     "emptyBuilding": "There are no open reports in this building.",
     "allPlaces": "All places",
-    "lead": "Newest first. Updates by itself."
+    "lead": "Newest first."
   },
   "index": {
     "title": "Responsiveness Index",
@@ -735,14 +737,56 @@
   },
   "accessibility": {
     "title": "Accessibility statement",
-    "body": [
-      "UniPoint aims to conform to WCAG 2.2 level AA on every screen.",
-      "Built-in “Accessibility settings” panel (button at the top left or Alt + A): profiles by need, read aloud, themes and contrast, saturation, text size and spacing, alignment, dyslexia font, link highlighting, big cursor, reading guide and mask, tooltips, strong focus, stop animations, hide images and page structure. We use no third-party overlay or script.",
-      "What was tested: automated axe checks on all pages and themes, a complete report using only the keyboard, 200% and 400% zoom, reduced motion, Windows high contrast mode.",
-      "Known exceptions: the map relies on OpenStreetMap tiles; the List always gives the same information without a map. The quality of “Read aloud” depends on the device's voice.",
-      "Date of last check: filled in before every release.",
-      "Found an accessibility problem in UniPoint itself? Email the team (Help page)."
-    ]
+    "lead": "We want everyone to be able to use UniPoint, in whatever way they need.",
+    "sections": [
+      {
+        "h": "Standard and law",
+        "p": [
+          "We aim to conform to WCAG 2.2 level AA and the European standard EN 301 549, as required for websites and apps by Greek Law 4727/2020 (transposing Directive (EU) 2016/2102)."
+        ]
+      },
+      {
+        "h": "Compliance status",
+        "p": [
+          "Partially compliant: every function is accessible, with the exceptions below, each of which has an equivalent alternative."
+        ]
+      },
+      {
+        "h": "What is not fully accessible",
+        "items": [
+          "The map: its tiles (OpenStreetMap) are images without text. The List gives the same information, fully accessible.",
+          "“Read aloud” depends on the voice installed on your device.",
+          "On iPhone and iPad, device alerts work only after adding UniPoint to the Home Screen; email alerts work everywhere."
+        ]
+      },
+      {
+        "h": "Keyboard",
+        "items": [
+          "Tab moves through all text on the page (headings, paragraphs, numbers, statuses), not only links and buttons. If you prefer fewer stops, e.g. with a screen reader, turn it off from the 2nd Tab on the page or in the settings.",
+          "In groups of options, Tab enters the group and the arrow keys change the choice.",
+          "Alt + A: accessibility settings from any page."
+        ]
+      },
+      {
+        "h": "Built-in settings",
+        "p": [
+          "Profiles by need, read aloud, themes and contrast, saturation, text size and spacing, dyslexia font, link highlighting, big cursor, reading guide and mask, strong focus, stop animations, hide images. We use no third-party overlay or script."
+        ]
+      },
+      {
+        "h": "How it was tested",
+        "p": [
+          "Self-assessment on every release: automated axe checks on all pages and themes, automated keyboard-only usage scenarios, 200% text and 400% zoom, reduced motion, Windows high contrast mode."
+        ]
+      },
+      {
+        "h": "Contact",
+        "p": [
+          "Found something you cannot use? Email us at {email}. We reply within 30 days. If you are not satisfied with the reply, you can contact the supervisory authorities set out in Greek Law 4727/2020."
+        ]
+      }
+    ],
+    "updated": "This statement was prepared on 29 November 2026."
   },
   "privacy": {
     "title": "Privacy, cookies and terms",
@@ -1086,5 +1130,17 @@
     "short": "{pct}% problem-free (30 days)",
     "shortNew": "New place",
     "periodLine": "{from} – {to}: problem for {time} in total"
+  },
+  "live": {
+    "on": "Live · updated {time}",
+    "off": "Offline",
+    "offSince": "Offline · data from {time}",
+    "connecting": "Connecting…",
+    "bannerTitle": "Offline.",
+    "banner": "The data is from {time} and may have changed. Retrying automatically.",
+    "bannerNoTime": "The data may have changed. Retrying automatically.",
+    "lostMsg": "Connection lost. The data may have changed.",
+    "backMsg": "Connection restored. The data is up to date.",
+    "region": "Connection status"
   }
 }

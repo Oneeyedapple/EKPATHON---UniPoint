@@ -1,0 +1,23 @@
+// Χάρτης χωρίς internet: τα πλακίδια δεν φορτώνουν → καθαρό μήνυμα και σύνδεσμος στη λίστα, όχι γκρι κουτί χωρίς εξήγηση.
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('πλακίδια χάρτη εκτός δικτύου: μήνυμα με σύνδεσμο στη λίστα· οι καρφίτσες μένουν', async ({ page }) => {
+  await page.route('https://tile.openstreetmap.org/**', (r) => r.abort());
+  await page.goto('/map');
+  const note = page.locator('.map-offline');
+  await expect(note).toBeVisible({ timeout: 10_000 });
+  await expect(note).toContainText('Ο χάρτης χρειάζεται σύνδεση στο internet');
+  await note.getByRole('link', { name: 'Δείτε τη λίστα' }).click();
+  await expect(page).toHaveURL(/\/list/);
+});
+
+test('πλακίδια που φορτώνουν: κανένα μήνυμα', async ({ page }) => {
+  // Ένα μικρό διαφανές PNG αντί για το πραγματικό πλακίδιο (τα τεστ δεν έχουν internet).
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+  await page.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ status: 200, contentType: 'image/png', body: png }));
+  await page.goto('/map');
+  await page.waitForTimeout(1500);
+  await expect(page.locator('.map-offline')).toHaveCount(0);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});

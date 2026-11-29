@@ -17,6 +17,7 @@ import PageState from '@/components/layout/PageState.vue';
 import StatusBadge from '@/components/status/StatusBadge.vue';
 import StatusLegend from '@/components/status/StatusLegend.vue';
 import OfficialTag from '@/components/status/OfficialTag.vue';
+import LiveStatus from '@/components/layout/LiveStatus.vue';
 
 const CAMPUS = { institution: 'ekpa', building: 'di' };
 
@@ -58,6 +59,7 @@ onBeforeUnmount(() => window.removeEventListener('up-navigate', nav));
     </RouterLink>
   </nav>
   <p class="map-lead">{{ campus ? t('map.campusLead') : t('map.lead') }} <RouterLink :to="listQuery">{{ t('map.asList') }}</RouterLink></p>
+  <LiveStatus class="page-live" />
   <PlaceFilters v-if="!campus" v-model="filters" :institutions="institutions.data.value || []" />
   <StatusLegend />
 
@@ -84,6 +86,7 @@ onBeforeUnmount(() => window.removeEventListener('up-navigate', nav));
           :places="shown.data.value || []"
           :institutions="campus ? [] : institutions.data.value || []"
           :max-fit-zoom="campus ? 19 : 16"
+          :list-to="listQuery"
         />
       </div>
     </div>
