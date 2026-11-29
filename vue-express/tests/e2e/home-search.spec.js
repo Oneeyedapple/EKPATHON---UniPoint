@@ -89,3 +89,10 @@ test('axe: αρχική με ανοιχτή λίστα προτάσεων', asyn
   const summary = r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`);
   expect(summary, summary.join('\n')).toEqual([]);
 });
+
+test('καρτέλα του browser: στην αρχική μόνο «UniPoint», στις άλλες σελίδες το όνομά τους πρώτα', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle('UniPoint');
+  await page.goto('/index');
+  await expect(page).toHaveTitle('Δείκτης Ανταπόκρισης – UniPoint');
+});

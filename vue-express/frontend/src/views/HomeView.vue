@@ -17,7 +17,9 @@ import PlaceSearch from '@/components/home/PlaceSearch.vue';
 import LiveTile from '@/components/home/LiveTile.vue';
 import InstitutionCard from '@/components/home/InstitutionCard.vue';
 
-usePageTitle(() => t('home.pageTitle'));
+// Αρχική: μόνο «UniPoint» στην καρτέλα (μαζί με το logo). Οι υπόλοιπες σελίδες κρατούν το όνομά τους
+// μπροστά (WCAG 2.4.2 «Τίτλος σελίδας»), ώστε να ξέρει κανείς σε ποια σελίδα βρίσκεται.
+usePageTitle(() => '');
 const inst = useApi(() => get('/institutions'));
 onMounted(() => inst.load());
 useLive('place', () => inst.load()); // οι αριθμοί ενημερώνονται ζωντανά
