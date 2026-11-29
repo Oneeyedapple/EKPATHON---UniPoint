@@ -55,7 +55,7 @@ export function StillThere({ code, roomHasProblem }: { code: string; roomHasProb
 
   return (
     <section aria-labelledby="still-title">
-      <h2 id="still-title">{isRoom ? 'Μπόρεσες να μπεις στην αίθουσα;' : 'Ισχύει ακόμη;'}</h2>
+      <h2 id="still-title">{isRoom ? 'Είναι προσβάσιμη η αίθουσα;' : 'Ισχύει ακόμη;'}</h2>
       <div className="btn-stack">
         {isRoom && (
           <button type="button" className="btn btn-lg" disabled={busy} onClick={() => send('works')}>Ναι</button>
