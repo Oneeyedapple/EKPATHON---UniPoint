@@ -8,6 +8,7 @@ import { useApi, usePageTitle, announce } from '@/composables/core';
 import { staff } from '@/composables/useStaff';
 import PageState from '@/components/layout/PageState.vue';
 import UiSelect from '@/components/ui/UiSelect.vue';
+import { vScrollRegion } from '@/utils/scrollRegion';
 
 usePageTitle(() => t('staff.settings'));
 const isOps = staff.me?.role === 'ops';
@@ -93,7 +94,7 @@ const testEmail = () => run(async () => (await post(`/staff/settings/test-email$
         <h2 class="first">{{ t('staff.routing') }}</h2>
         <p class="muted">{{ t('staff.routingHint') }}</p>
         <form @submit.prevent="saveRouting">
-          <div class="table-wrap">
+          <div v-scroll-region="t('staff.routing')" class="table-wrap">
             <table>
               <thead><tr><th scope="col">{{ t('filters.category') }}</th><th scope="col">{{ t('staff.to') }}</th><th scope="col">{{ t('staff.cc') }}</th></tr></thead>
               <tbody>
@@ -114,7 +115,7 @@ const testEmail = () => run(async () => (await post(`/staff/settings/test-email$
 
       <section class="card">
         <h2 class="first">{{ t('staff.users') }}</h2>
-        <div class="table-wrap">
+        <div v-scroll-region="t('staff.users')" class="table-wrap">
           <table>
             <thead><tr><th scope="col">{{ t('staff.name') }}</th><th scope="col">{{ t('staff.role') }}</th><th scope="col">{{ t('staff.cols.status') }}</th><th scope="col"><span class="sr-only">{{ t('staff.actions') }}</span></th></tr></thead>
             <tbody>

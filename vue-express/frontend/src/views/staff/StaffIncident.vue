@@ -127,7 +127,7 @@ const saveNote = () => change({ publicNote: note.value || null, eta: eta.value |
 <style scoped>
 .first { margin-top: 0; }
 .eta-field { max-width: 16rem; }
-.times { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.5rem; }
+.times { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.5rem; }
 .times dt { font-weight: 700; }
 .times dd { margin: 0; }
 .reports { padding-left: 1.4rem; }

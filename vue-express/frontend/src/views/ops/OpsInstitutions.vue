@@ -147,7 +147,7 @@ function edit(b, p) {
 .card { margin-bottom: 1rem; }
 .date { max-width: 12rem; }
 .bld { margin-top: 0.5rem; }
-.bld summary { cursor: pointer; font-weight: 700; min-height: 2.75rem; display: flex; align-items: center; }
+.bld summary { cursor: pointer; font-weight: 700; min-height: 2.75rem; display: flex; align-items: center; overflow-wrap: anywhere; hyphens: auto; }
 .grid-form { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
 .grid-form label { display: block; font-size: 0.95rem; }
 .full { grid-column: 1 / -1; }

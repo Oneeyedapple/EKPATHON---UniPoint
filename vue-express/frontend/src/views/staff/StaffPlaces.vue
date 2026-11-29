@@ -7,6 +7,7 @@ import { useApi, usePageTitle } from '@/composables/core';
 import { staff } from '@/composables/useStaff';
 import PageState from '@/components/layout/PageState.vue';
 import StatusBadge from '@/components/status/StatusBadge.vue';
+import { vScrollRegion } from '@/utils/scrollRegion';
 
 usePageTitle(() => t('staff.places'));
 const api = useApi(() => get('/staff/places'));
@@ -30,7 +31,7 @@ const groups = computed(() => {
   <PageState :loading="api.loading.value && !api.data.value" :error="api.error.value" @retry="api.load()">
     <section v-for="g in groups" :key="g.key">
       <h2>{{ staff.me?.role === 'ops' ? g.key : g.key.split(' · ').slice(1).join(' · ') }}</h2>
-      <div class="table-wrap">
+      <div v-scroll-region="staff.me?.role === 'ops' ? g.key : g.key.split(' · ').slice(1).join(' · ')" class="table-wrap">
         <table>
           <thead>
             <tr>

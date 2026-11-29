@@ -57,7 +57,7 @@ async function out() {
 </template>
 
 <style scoped>
-.staff { max-width: 80rem; margin: 0 auto; padding: 1rem; display: grid; gap: 1rem; }
+.staff { max-width: 80rem; margin: 0 auto; padding: 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .side { border: 1px solid var(--border-soft); border-radius: 0.75rem; padding: 0.75rem; background: var(--surface); }
 .who { margin-bottom: 0.5rem; }
 .side ul { display: flex; flex-wrap: wrap; gap: 0.25rem; }
@@ -66,7 +66,7 @@ async function out() {
 .side-foot { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; margin-top: 0.75rem; }
 .staff-main { min-width: 0; }
 @media (min-width: 60rem) {
-  .staff { grid-template-columns: 15rem 1fr; align-items: start; }
+  .staff { grid-template-columns: 15rem minmax(0, 1fr); align-items: start; }
   .side { position: sticky; top: 1rem; }
   .side ul { display: block; }
 }

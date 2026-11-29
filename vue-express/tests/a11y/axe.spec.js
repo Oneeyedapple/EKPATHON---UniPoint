@@ -50,7 +50,7 @@ for (const theme of THEMES) {
 test('κείμενο 200% σε κινητό: καμία λέξη δεν κόβεται, καμία οριζόντια κύλιση σελίδας', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('unipoint:a11y', JSON.stringify({ text: 200 })));
   await page.setViewportSize({ width: 412, height: 900 });
-  for (const path of ['/', '/p/EKPA-DI-ELV-B', '/list']) {
+  for (const path of ['/', '/p/EKPA-DI-ELV-B', '/p/EKPA-MED-RMP-1', '/list', '/help', '/accessibility']) {
     await page.goto(path);
     await expect(page.locator('main h1')).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

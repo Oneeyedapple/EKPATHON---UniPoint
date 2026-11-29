@@ -11,6 +11,7 @@ import PageState from '@/components/layout/PageState.vue';
 import StatusBadge from '@/components/status/StatusBadge.vue';
 import OfficialTag from '@/components/status/OfficialTag.vue';
 import UiSelect from '@/components/ui/UiSelect.vue';
+import { vScrollRegion } from '@/utils/scrollRegion';
 
 usePageTitle(() => t('staff.incidents'));
 const f = reactive({ building: '', category: '' });
@@ -43,7 +44,7 @@ useLive('place', (d) => {
     <section v-for="g in ['needsResponse', 'inProgress', 'closed']" :key="g" :aria-labelledby="`grp-${g}`">
       <h2 :id="`grp-${g}`">{{ t(`staff.groups.${g}`) }} ({{ api.data.value?.groups[g].length ?? 0 }})</h2>
       <p v-if="!api.data.value?.groups[g].length" class="muted">{{ t('staff.groupEmpty') }}</p>
-      <div v-else class="table-wrap">
+      <div v-else v-scroll-region="t(`staff.groups.${g}`)" class="table-wrap">
         <table>
           <thead>
             <tr>
