@@ -26,6 +26,10 @@ services:
         value: 'true'
       - key: SEED_IF_EMPTY
         value: 'true'
+      # Πόσα proxies του Render βρίσκονται μπροστά από την εφαρμογή (για τη σωστή IP κάθε επισκέπτη
+      # και τα όρια ανά IP). Με 2 η IP δεν πλαστογραφείται από την κεφαλίδα X-Forwarded-For.
+      - key: TRUST_PROXY
+        value: '2'
       # Ο κωδικός και το μυστικό 6ψήφιου κωδικού των λογαριασμών επίδειξης: τα συμπληρώνετε στο Render.
       - key: DEMO_PASSWORD
         sync: false

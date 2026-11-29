@@ -13,6 +13,18 @@ const int = (v, d) => (Number.isFinite(Number(v)) && v !== '' && v !== undefined
 
 const isProd = process.env.NODE_ENV === 'production';
 
+// Το Express δέχεται αριθμό (πόσα proxies εμπιστευόμαστε), true/false ή λίστα διευθύνσεων.
+// Από το .env όλα έρχονται ως κείμενο: το '1' θα διαβαζόταν ως «διεύθυνση 1» και ΟΛΟΙ οι επισκέπτες
+// θα έμοιαζαν να έχουν την IP του proxy (κοινά όρια ανά IP για όλους). Γι' αυτό μετατρέπουμε εδώ.
+export function parseTrustProxy(v, fallback) {
+  if (v === undefined || v === null || String(v).trim() === '') return fallback;
+  const s = String(v).trim();
+  if (/^\d+$/.test(s)) return Number(s);
+  if (/^true$/i.test(s)) return true;
+  if (/^false$/i.test(s)) return false;
+  return s;
+}
+
 export const config = {
   isProd,
   port: int(process.env.PORT, 3000),
@@ -39,7 +51,7 @@ export const config = {
   migrateOnStart: bool(process.env.MIGRATE_ON_START, false),
   // Δεδομένα επίδειξης στην εκκίνηση, ΜΟΝΟ αν η βάση είναι άδεια (π.χ. πρώτο deploy στο Render).
   seedIfEmpty: bool(process.env.SEED_IF_EMPTY, false),
-  trustProxy: process.env.TRUST_PROXY || (isProd ? '1' : 'loopback'),
+  trustProxy: parseTrustProxy(process.env.TRUST_PROXY, isProd ? 1 : 'loopback'),
   cookieSecure: bool(process.env.COOKIE_SECURE, isProd),
   sessionHours: int(process.env.SESSION_HOURS, 12),
   corsOrigins: (process.env.CORS_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean),

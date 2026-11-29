@@ -45,7 +45,7 @@ npm run down         # σταματά τα containers της εφαρμογής
 ## Δημόσια έκδοση (Render, δωρεάν)
 
 Ένα container (το Express σερβίρει και το frontend) και μια βάση PostgreSQL, από το `render.yaml` στη ρίζα του repo.
-Δεν αγγίζει τη Vercel ούτε το Supabase της παλιάς έκδοσης (Next.js).
+Δεν χρειάζεται Supabase: η βάση είναι η PostgreSQL του Render.
 
 1. render.com → **Sign in with GitHub**.
 2. **New → Blueprint** → επιλέξτε το repo → **Apply**.
@@ -53,6 +53,8 @@ npm run down         # σταματά τα containers της εφαρμογής
    για να δουλεύει η ίδια εφαρμογή 6ψήφιου κωδικού).
 4. Στο πρώτο deploy γίνονται μόνα τους τα migrations και φορτώνονται τα δεδομένα επίδειξης (μόνο σε άδεια βάση).
    Η διεύθυνση είναι `https://unipoint-xxxx.onrender.com` (τη δείχνει το Render).
+5. Το link της Vercel (`ekpathon-uni-point.vercel.app`) στέλνει στο Render: στη Vercel, Settings → Build and Deployment →
+   **Root Directory** `vue-express/deploy/vercel`, **Framework Preset** `Other` → Save → Redeploy (βλ. `deploy/vercel/README.md`).
 
 Στο δωρεάν πλάνο η υπηρεσία «κοιμάται» μετά από αδράνεια και το πρώτο άνοιγμα αργεί λίγο:
 ανοίξτε τη σελίδα λίγα λεπτά πριν από την παρουσίαση. Χωρίς SMTP, τα email φαίνονται στο `/ops/inbox`.
