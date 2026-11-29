@@ -4,7 +4,6 @@ import { REPORTER_COOKIE, reporterHash } from '@/lib/crypto';
 import { CATEGORIES, QUICK_DETAILS } from '@/lib/text';
 
 const KINDS = new Set(['problem', 'still_broken', 'works']);
-const CATS = new Set<string>(CATEGORIES.map((c) => c.id));
 
 function bad(error: string, status = 400) {
   return NextResponse.json({ ok: false, error }, { status });
@@ -28,13 +27,15 @@ export async function POST(req: NextRequest) {
   const kind = typeof body.kind === 'string' ? body.kind : '';
   if (!code || !KINDS.has(kind)) return bad('bad_request');
 
-  const category = typeof body.category === 'string' && CATS.has(body.category) ? body.category : null;
+  const category = CATEGORIES.find((c) => c.id === body.category)?.id ?? null;
   if (kind === 'problem' && !category) return bad('bad_category');
 
+  const options = category ? QUICK_DETAILS[category] : [];
   const details = Array.isArray(body.details)
-    ? body.details.filter((d): d is string => typeof d === 'string' && QUICK_DETAILS.includes(d)).slice(0, 6)
+    ? body.details.filter((d): d is string => typeof d === 'string' && options.includes(d)).slice(0, 6)
     : [];
   const text = typeof body.body === 'string' ? body.body.trim() : '';
+  if (kind === 'problem' && category === 'other' && !text) return bad('description_required');
   if (text.length > 500) return bad('too_long');
   const idem = typeof body.idempotencyKey === 'string' ? body.idempotencyKey.slice(0, 80) : null;
 

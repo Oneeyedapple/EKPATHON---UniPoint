@@ -4,10 +4,9 @@ import type { Metadata } from 'next';
 import { getPlaceFull } from '@/lib/data';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { StatusBadge } from '@/components/StatusBadge';
-import { EmergencyElevator, EmergencyShort } from '@/components/Emergency';
 import { LiveRefresh } from '@/components/LiveRefresh';
 import { StillThere } from '@/components/StillThere';
-import { isElevatorLike, KIND_LABEL } from '@/lib/text';
+import { KIND_LABEL } from '@/lib/text';
 import { ago, clock, dateTime } from '@/lib/time';
 
 export const dynamic = 'force-dynamic';
@@ -41,8 +40,6 @@ export default async function PlacePage({ params }: Props) {
         {institution.short_name} · {building.name} · {place.floor} · {KIND_LABEL[place.kind]}
       </p>
 
-      {isElevatorLike(place.kind) ? <EmergencyElevator porterPhone={building.porter_phone} /> : null}
-
       <section className="status-card" aria-labelledby="status-title">
         <h2 id="status-title" className="sr-only">Κατάσταση</h2>
         <StatusBadge level={place.level} large />
@@ -74,8 +71,6 @@ export default async function PlacePage({ params }: Props) {
       ) : (
         <StillThere code={place.code} />
       )}
-
-      {!isElevatorLike(place.kind) && <EmergencyShort />}
 
       <p>
         <Link href={`/p/${place.code}/qr`}>Το QR είναι χαλασμένο</Link>

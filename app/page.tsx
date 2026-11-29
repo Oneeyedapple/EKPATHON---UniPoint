@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { getInstitutions } from '@/lib/data';
-import { EmergencyShort } from '@/components/Emergency';
 import { dateTime } from '@/lib/time';
 
 export const dynamic = 'force-dynamic';
@@ -53,7 +52,6 @@ export default async function Home() {
         </div>
       </form>
 
-      <EmergencyShort />
     </main>
   );
 }
