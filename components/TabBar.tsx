@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import { IconHelp, IconIndex, IconList, IconMap, IconReport } from './Icons';
 
 const TABS = [
@@ -14,9 +15,46 @@ const TABS = [
 
 export function TabBar() {
   const pathname = usePathname() ?? '/';
-  if (pathname.startsWith('/staff') || pathname.startsWith('/ops') || pathname.startsWith('/a/')) return null;
+  const visible = !['/staff', '/ops', '/a/'].some((prefix) => pathname.startsWith(prefix));
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav || !visible) return;
+    const adjustPadding = () => {
+      document.documentElement.style.setProperty('--fixed-nav-height',
+        getComputedStyle(nav).position === 'fixed' ? `${nav.offsetHeight}px` : '0px');
+    };
+    const size = new ResizeObserver(adjustPadding);
+    size.observe(nav);
+    adjustPadding();
+
+    let frame = 0;
+    const revealFocus = (event: FocusEvent) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || !target.closest('main, .site-footer')) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (document.activeElement !== target || getComputedStyle(nav).position !== 'fixed') return;
+        if (target.getBoundingClientRect().bottom + 6 > nav.getBoundingClientRect().top) {
+          target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        }
+      });
+    };
+    document.addEventListener('focusin', revealFocus);
+    window.addEventListener('resize', adjustPadding);
+    return () => {
+      size.disconnect();
+      cancelAnimationFrame(frame);
+      document.removeEventListener('focusin', revealFocus);
+      window.removeEventListener('resize', adjustPadding);
+      document.documentElement.style.removeProperty('--fixed-nav-height');
+    };
+  }, [visible]);
+
+  if (!visible) return null;
   return (
-    <nav className="tabbar" aria-label="Κύρια πλοήγηση">
+    <nav ref={navRef} className="tabbar" aria-label="Κύρια πλοήγηση">
       <ul>
         {TABS.map(({ href, label, Icon, match }) => (
           <li key={href}>

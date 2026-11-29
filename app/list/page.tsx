@@ -82,15 +82,15 @@ export default async function ListPage({ searchParams }: { searchParams: Promise
           <ul className="plain-list">
             {items.map((p) => (
               <li key={p.id} className="card">
-                <Link href={`/p/${p.code}`} style={{ fontWeight: 700 }}>{p.name}</Link>
-                <p className="hint" style={{ margin: '0.15rem 0 0.4rem' }}>
+                <Link href={`/p/${p.code}`} aria-describedby={`list-meta-${p.id} list-status-${p.id}`} style={{ fontWeight: 700 }}>{p.name}</Link>
+                <p className="hint" id={`list-meta-${p.id}`} style={{ margin: '0.15rem 0 0.4rem' }}>
                   {p.location_hint ? `${p.location_hint} · ` : ''}
                   {KIND_LABEL[p.kind]} · {p.floor}
                   {p.level > 0 && p.last_report_at
                     ? ` · τελευταία αναφορά ${ago(p.last_report_at)} (${clock(p.last_report_at)})`
                     : ''}
                 </p>
-                <StatusBadge level={p.level} />
+                <span id={`list-status-${p.id}`}><StatusBadge level={p.level} /></span>
                 {p.level > 0 && p.notified_at && <p className="hint" style={{ margin: '0.4rem 0 0' }}>Το ίδρυμα ενημερώθηκε.</p>}
               </li>
             ))}

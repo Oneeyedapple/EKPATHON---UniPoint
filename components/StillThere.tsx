@@ -58,17 +58,17 @@ export function StillThere({ code, roomHasProblem }: { code: string; roomHasProb
       <h2 id="still-title">{isRoom ? 'Είναι προσβάσιμη η αίθουσα;' : 'Ισχύει ακόμη;'}</h2>
       <div className="btn-stack">
         {isRoom && (
-          <button type="button" className="btn btn-lg" disabled={busy} onClick={() => send('works')}>Ναι</button>
+          <button type="button" className="btn btn-lg" aria-describedby="still-title" disabled={busy} onClick={() => send('works')}>Ναι</button>
         )}
         {roomHasProblem === false ? (
-          <Link className="btn btn-primary btn-lg" href={`/p/${code}/report`}>Όχι</Link>
+          <Link className="btn btn-primary btn-lg" href={`/p/${code}/report`} aria-describedby="still-title">Όχι</Link>
         ) : (
-          <button type="button" className="btn btn-primary btn-lg" disabled={busy} onClick={() => send('still_broken')}>
+          <button type="button" className="btn btn-primary btn-lg" aria-describedby="still-title" disabled={busy} onClick={() => send('still_broken')}>
             {isRoom ? 'Όχι' : 'Ναι, υπάρχει πρόβλημα'}
           </button>
         )}
         {!isRoom && (
-          <button type="button" className="btn btn-lg" disabled={busy} onClick={() => send('works')}>
+          <button type="button" className="btn btn-lg" aria-describedby="still-title" disabled={busy} onClick={() => send('works')}>
             Όχι, λειτουργεί
           </button>
         )}

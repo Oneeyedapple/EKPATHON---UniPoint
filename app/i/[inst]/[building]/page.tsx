@@ -5,7 +5,7 @@ import { getBuilding, getInstitution, getPlaces, isPubliclyListed } from '@/lib/
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { StatusBadge } from '@/components/StatusBadge';
 import { KindIcon } from '@/components/Icons';
-import { KIND_LABEL } from '@/lib/text';
+import { KIND_LABEL, LEVELS } from '@/lib/text';
 import { LiveRefresh } from '@/components/LiveRefresh';
 
 export const dynamic = 'force-dynamic';
@@ -51,23 +51,20 @@ export default async function BuildingPage({ params }: Props) {
           <h2 id={`floor-${floor}`}>{floor}</h2>
           <ul className="plain-list">
             {list.map((pl) => (
-              <li key={pl.id}>
-                <Link className="card-link" href={`/p/${pl.code}`}>
-                  <span style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
-                    <KindIcon kind={pl.kind} className="" />
-                    <span>
-                      <span className="title">{pl.name}</span>
-                      <br />
-                      <span className="sub">
-                        {pl.location_hint ? `${pl.location_hint} · ` : ''}
-                        {KIND_LABEL[pl.kind]}
-                      </span>
-                      <br />
-                      <StatusBadge level={pl.level} />
-                    </span>
+              <li key={pl.id} className="card-link place-card">
+                <KindIcon kind={pl.kind} />
+                <div className="place-card-content">
+                  <Link className="title" href={`/p/${pl.code}`}>{pl.name}</Link>
+                  <span className="sub" tabIndex={0} role="group" aria-label={
+                    `Τύπος σημείου: ${KIND_LABEL[pl.kind]}${pl.location_hint ? `. ${pl.location_hint}` : ''}`
+                  }>
+                    {pl.location_hint ? `${pl.location_hint} · ` : ''}{KIND_LABEL[pl.kind]}
                   </span>
-                  <span aria-hidden="true">›</span>
-                </Link>
+                  <span tabIndex={0} role="group" aria-label={`Κατάσταση: ${LEVELS[pl.level].label}`}>
+                    <StatusBadge level={pl.level} />
+                  </span>
+                </div>
+                <span className="place-card-arrow" aria-hidden="true">›</span>
               </li>
             ))}
           </ul>

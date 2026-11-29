@@ -34,15 +34,15 @@ export default async function PlacePage({ params }: Props) {
           { label: place.name },
         ]}
       />
-      <h1>{place.name}</h1>
+      <h1 aria-describedby="point-context point-status">{place.name}</h1>
       {place.location_hint && <p className="time-line" style={{ margin: '0 0 0.25rem' }}>{place.location_hint}</p>}
-      <p className="subtitle">
+      <p className="subtitle" id="point-context">
         {institution.short_name} · {building.name} · {place.floor} · {KIND_LABEL[place.kind]}
       </p>
 
       <section className="status-card" aria-labelledby="status-title">
         <h2 id="status-title" className="sr-only">Κατάσταση</h2>
-        <StatusBadge level={place.level} large />
+        <span id="point-status"><StatusBadge level={place.level} large /></span>
         {place.level > 0 && place.last_report_at && (
           <p className="meta">
             Τελευταία αναφορά: {ago(place.last_report_at)} ({clock(place.last_report_at)})

@@ -23,11 +23,11 @@ export default async function Home() {
         {institutions.map((i) => (
           <li key={i.id}>
             {i.participating ? (
-              <Link className="card-link" href={`/i/${i.slug}`}>
+              <Link className="card-link" href={`/i/${i.slug}`} aria-labelledby={`institution-name-${i.id}`} aria-describedby={`institution-full-name-${i.id}`}>
                 <span>
-                  <span className="title">{i.short_name}</span>
+                  <span className="title" id={`institution-name-${i.id}`}>{i.short_name}</span>
                   <br />
-                  <span className="sub">{i.name}</span>
+                  <span className="sub" id={`institution-full-name-${i.id}`}>{i.name}</span>
                 </span>
                 <span aria-hidden="true">›</span>
               </Link>
@@ -46,7 +46,7 @@ export default async function Home() {
       <form action="/list" method="get" role="search" className="field">
         <label htmlFor="q">Αναζήτηση σημείου</label>
         <p className="hint" id="q-hint">Π.χ. «ανελκυστήρας» ή «τουαλέτα».</p>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
+        <div className="search-row">
           <input id="q" name="q" type="search" aria-describedby="q-hint" autoComplete="off" />
           <button className="btn" type="submit">Αναζήτηση</button>
         </div>

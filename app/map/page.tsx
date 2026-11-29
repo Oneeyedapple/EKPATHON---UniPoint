@@ -17,6 +17,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
     id: p.id,
     code: p.code,
     name: p.name,
+    floor: p.floor,
     building: p.building.name,
     institution: p.institution.short_name,
     level: p.level,
@@ -24,6 +25,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
     lng: p.lng ?? p.building.lng,
   }));
   const open = places.filter((p) => p.level > 0).length;
+  const listUrl = showCampus ? '/list?inst=ekpa&building=di&show=all' : '/list?show=all';
 
   return (
     <main className="wide">
@@ -39,7 +41,7 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
       )}
       <p>
         {open === 0 ? 'Κανένα αναφερόμενο πρόβλημα αυτή τη στιγμή.' : `${open} σημεία με αναφερόμενο πρόβλημα.`}{' '}
-        <Link href={showCampus ? '/list?inst=ekpa&building=di&show=all' : '/list?show=all'}>Δείτε τα ίδια ως λίστα</Link>.
+        <Link href={listUrl}>Δείτε τα ίδια ως λίστα</Link>.
       </p>
       <ul className="legend" aria-label="Υπόμνημα">
         <li><StatusBadge level={0} /></li>
@@ -47,11 +49,11 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
         <li><StatusBadge level={2} /></li>
       </ul>
       <p className="listonly-note notice">
-        Έχετε επιλέξει «Μόνο λίστα». <Link href="/list">Άνοιγμα της Λίστας</Link>.
+        Έχετε επιλέξει «Μόνο λίστα». <Link href={listUrl}>Άνοιγμα της Λίστας</Link>.
       </p>
       <div className="map-only">
         <MapView key={showCampus ? 'campus' : 'all'} points={points} maxFitZoom={showCampus ? 19 : 17} />
-        <p className="hint">Με το πληκτρολόγιο: Tab για να περάσετε από τα σημεία, Enter για λεπτομέρειες, + και − για ζουμ.</p>
+        <p className="hint">Με το πληκτρολόγιο: Tab για τα σημεία, Enter ή Space για λεπτομέρειες, Escape για κλείσιμο, + και − για ζουμ.</p>
       </div>
     </main>
   );

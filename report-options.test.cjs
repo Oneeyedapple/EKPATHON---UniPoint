@@ -10,7 +10,7 @@ const { NextRequest } = require('next/server');
 function load(file, aliases = {}) {
   const { outputText } = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
     fileName: file,
-    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+    compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   });
   const compiled = { exports: {} };
   new Function('require', 'module', 'exports', outputText)(
@@ -95,4 +95,34 @@ test('server accepts an other report with a description and ignores canned detai
   assert.equal(response.status, 200);
   assert.equal(calls.at(-1).args.p_body, 'Κλειστή δίοδος δίπλα στην αίθουσα.');
   assert.deepEqual(calls.at(-1).args.p_details, []);
+});
+
+test('catalog keyboard order separates the point link, type, and status before the next point', async () => {
+  const institutions = { id: 'ekpa', slug: 'ekpa', short_name: 'ΕΚΠΑ' };
+  const building = { id: 'di', name: 'Τμήμα Πληροφορικής' };
+  const places = [
+    { id: 'a', code: 'A', name: 'Αμφιθέατρο', floor: 'Ισόγειο', kind: 'room', level: 0 },
+    { id: 'b', code: 'B', name: 'Είσοδος αναγνωστηρίου', floor: 'Ισόγειο', kind: 'other', level: 1 },
+  ];
+  const { default: BuildingPage } = load('app/i/[inst]/[building]/page.tsx', {
+    '@/lib/data': {
+      getInstitution: async () => institutions,
+      getBuilding: async () => building,
+      getPlaces: async () => places,
+      isPubliclyListed: () => true,
+    },
+    '@/lib/text': texts,
+    '@/components/Breadcrumbs': load('components/Breadcrumbs.tsx'),
+    '@/components/Icons': load('components/Icons.tsx'),
+    '@/components/StatusBadge': load('components/StatusBadge.tsx', { '@/lib/text': texts }),
+    '@/components/LiveRefresh': { LiveRefresh: () => null },
+  });
+  const html = renderToStaticMarkup(await BuildingPage({ params: Promise.resolve({ inst: 'ekpa', building: 'di' }) }));
+  const first = html.indexOf('href="/p/A"');
+  const next = html.indexOf('href="/p/B"');
+  assert.ok(first >= 0 && next > first);
+  const card = html.slice(first, next);
+  assert.match(card, /href="\/p\/A">Αμφιθέατρο<\/a>/);
+  const descriptions = [...card.matchAll(/tabindex="0"[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(descriptions, ['Τύπος σημείου: Αίθουσα', 'Κατάσταση: Χωρίς αναφερόμενο πρόβλημα']);
 });

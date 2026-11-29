@@ -29,8 +29,8 @@ export default async function Done({
   return (
     <main>
       <div role="status">
-        <h1>{m.title}</h1>
-        <p>{m.text}</p>
+        <h1 aria-describedby="report-result">{m.title}</h1>
+        <p id="report-result">{m.text}</p>
         <p className="time-line">Ώρα αναφοράς: {dateTime(when)}</p>
       </div>
       <PlaceSummary place={place} label="Η αναφορά αφορά" />

@@ -24,9 +24,9 @@ export default async function ReportStep2({
 
   return (
     <main>
-      <p className="step">Βήμα 2 από 2</p>
-      <h1>{isOther ? 'Περιγράψτε το πρόβλημα' : 'Θέλετε να προσθέσετε κάτι; (προαιρετικό)'}</h1>
-      <PlaceSummary place={place} />
+      <p className="step" id="report-step">Βήμα 2 από 2</p>
+      <h1 aria-describedby="report-step report-context">{isOther ? 'Περιγράψτε το πρόβλημα' : 'Θέλετε να προσθέσετε κάτι; (προαιρετικό)'}</h1>
+      <PlaceSummary place={place} id="report-context" />
       {!isOther && (
         <p>
           <strong>Πρόβλημα:</strong> {category.label} ·{' '}

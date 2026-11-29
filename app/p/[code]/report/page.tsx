@@ -15,9 +15,9 @@ export default async function ReportStep1({ params }: { params: Promise<{ code: 
 
   return (
     <main>
-      <p className="step">Βήμα 1 από 2</p>
-      <h1 id="q">Ποιο είναι το πρόβλημα;</h1>
-      <PlaceSummary place={place} />
+      <p className="step" id="report-step">Βήμα 1 από 2</p>
+      <h1 id="q" aria-describedby="report-step report-context">Ποιο είναι το πρόβλημα;</h1>
+      <PlaceSummary place={place} id="report-context" />
       <ul className="category-grid" aria-labelledby="q">
         {ordered.map((c) => (
           <li key={c.id}>

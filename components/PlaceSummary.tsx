@@ -6,11 +6,11 @@ import { KindIcon } from './Icons';
  * Το σημείο στο οποίο αναφέρεται ο χρήστης, πάντα ορατό στη ροή αναφοράς,
  * ώστε να μη μπερδεύεται ανάμεσα σε πολλές ράμπες ή ανελκυστήρες του ίδιου κτιρίου.
  */
-export function PlaceSummary({ place, label = 'Αναφέρετε για' }: { place: PlaceFull; label?: string }) {
+export function PlaceSummary({ place, label = 'Αναφέρετε για', id }: { place: PlaceFull; label?: string; id?: string }) {
   return (
     <section className="place-summary" aria-label={`${label}: ${place.name}`}>
       <KindIcon kind={place.kind} />
-      <div>
+      <div id={id}>
         <p className="ps-label">{label}</p>
         <p className="ps-name">{place.name}</p>
         {place.location_hint && <p className="ps-hint">{place.location_hint}</p>}

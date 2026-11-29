@@ -139,7 +139,10 @@ a { color: var(--link); text-underline-offset: 0.15em; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-bottom: var(--fixed-nav-height, 0px);
+}
 
 body {
   margin: 0;
@@ -148,7 +151,7 @@ body {
   font-family: var(--font);
   font-size: 1.125rem;
   line-height: 1.5;
-  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  padding-bottom: var(--fixed-nav-height, calc(var(--tabbar-h) + env(safe-area-inset-bottom)));
 }
 @media (min-width: 900px) {
   body { padding-bottom: 0; }
@@ -185,7 +188,7 @@ h1:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 /* ---------- Πάνω μπάρα και tabs ---------- */
 
 .topbar {
-  display: flex; align-items: center; gap: 0.75rem;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;
   padding: 0.5rem 1rem; border-bottom: 1px solid var(--rule);
   background: var(--bg);
 }
@@ -198,6 +201,7 @@ h1:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   border-radius: 50%; background: var(--primary); color: var(--on-primary); font-size: 1rem;
 }
 .topbar .spacer { flex: 1; }
+.topbar .btn, .a11y-dialog .btn { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
@@ -206,7 +210,7 @@ h1:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 }
 .tabbar ul {
   list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .tabbar a {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -214,6 +218,7 @@ h1:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   color: var(--muted); text-decoration: none; font-size: 0.8rem; font-weight: 600; gap: 0.15rem;
 }
 .tabbar a[aria-current='page'] { color: var(--primary); box-shadow: inset 0 3px 0 var(--primary); }
+.tabbar a span { text-align: center; overflow-wrap: anywhere; }
 .tabbar svg { width: 1.5rem; height: 1.5rem; }
 @media (min-width: 900px) {
   .tabbar { position: static; border-top: 0; border-bottom: 1px solid var(--rule); }
@@ -298,6 +303,12 @@ footer.site-footer a { color: var(--link); display: inline-block; min-height: 44
 }
 .card-link .title { font-weight: 700; color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; }
 .card-link .sub { color: var(--muted); font-size: 0.95rem; }
+.place-card { position: relative; align-items: flex-start; justify-content: flex-start; gap: 0.75rem; }
+.place-card-content { display: grid; gap: 0.2rem; justify-items: start; min-width: 0; overflow-wrap: anywhere; }
+.place-card .title::after { content: ''; position: absolute; inset: 0; }
+.place-card-arrow { margin-inline-start: auto; align-self: center; }
+.search-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.search-row input { flex: 1 1 12rem; min-width: 0; }
 .plain-list { list-style: none; padding: 0; margin: 0; }
 
 .breadcrumbs ol { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; font-size: 0.95rem; }
@@ -369,13 +380,16 @@ th button {
 .legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; list-style: none; padding: 0; margin: 0.75rem 0; }
 .pin {
   display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  padding: 0; cursor: pointer;
   font-weight: 900; font-size: 16px; border: 3px solid #ffffff; box-shadow: 0 0 0 2px #1f2937;
 }
 .pin-0 { background: var(--green); color: var(--on-green); }
 .pin-1 { background: var(--yellow); color: var(--on-yellow); border-radius: 6px; }
 .pin-2 { background: var(--red); color: var(--on-red); }
 .leaflet-container { font: inherit; }
-.leaflet-marker-icon:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.leaflet-marker-icon .pin:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.map-point-popup p { margin: 0.3rem 0; }
+.map-point-popup button { display: block; margin-top: 0.5rem; min-height: 32px; cursor: pointer; }
 
 /* ---------- Πάνελ προσβασιμότητας ---------- */
 
@@ -386,10 +400,10 @@ th button {
 }
 .a11y-dialog::backdrop { background: rgb(0 0 0 / 0.5); }
 .a11y-dialog .head {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
   padding: 1rem; border-bottom: 1px solid var(--rule); position: sticky; top: 0; background: var(--bg);
 }
-.a11y-dialog .head h2 { margin: 0; }
+.a11y-dialog .head h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .a11y-dialog .body { padding: 0 1rem 1rem; }
 .a11y-dialog fieldset { margin-top: 1rem; }
 .segmented { display: flex; flex-wrap: wrap; gap: 0.5rem; }
