@@ -76,22 +76,16 @@ async function search(text) {
       </ul>
     </section>
 
-    <!-- 3. Πλακίδια -->
+    <!-- 3. Πλακίδια: «Τώρα» και «Πώς λειτουργεί» (το QR εξηγείται μέσα στα βήματα, όχι σε ξεχωριστό πλακίδιο). -->
     <div class="bento">
       <LiveTile :institutions="inst.data.value" class="b-live" />
-
-      <section class="bento-tile bento-warm b-qr" aria-labelledby="qr-title">
-        <span class="b-icon b-icon-warm" aria-hidden="true"><AppIcon name="qr" size="1.5rem" /></span>
-        <h2 id="qr-title" class="bento-big">{{ t('home.qrTitle') }}</h2>
-        <p class="bento-text">{{ t('home.qrText') }}</p>
-      </section>
 
       <section class="bento-tile bento-blue b-steps" aria-labelledby="steps-title">
         <h2 id="steps-title" class="bento-label">{{ t('home.stepsTitle') }}</h2>
         <ol class="steps">
           <li v-for="(s, i) in tm('home.stepsShort')" :key="i" class="step">
             <span class="step-icon" aria-hidden="true"><AppIcon :name="STEP_ICONS[i]" size="1.25rem" /></span>
-            <span class="step-text">{{ s }}</span>
+            <span class="step-text"><span class="step-title">{{ s.title }}</span> <span class="step-sub">{{ s.text }}</span></span>
           </li>
         </ol>
       </section>
@@ -173,22 +167,12 @@ async function search(text) {
 
 @media (min-width: 48rem) {
   .b-live { grid-column: span 7; grid-row: span 2; }
-  .b-qr { grid-column: span 5; }
-  .b-steps { grid-column: span 5; }
+  .b-steps { grid-column: span 5; grid-row: span 2; }
   .b-inst { grid-column: 1 / -1; }
 }
-.b-icon {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin-bottom: var(--space-4);
-  border-radius: 0.875rem;
-}
-.b-icon-warm { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px rgb(194 65 12 / 0.15); }
 
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-.step { display: flex; align-items: center; gap: var(--space-3); }
+.step { display: flex; align-items: flex-start; gap: var(--space-3); }
 .step-icon {
   display: grid;
   place-items: center;
@@ -207,4 +191,7 @@ async function search(text) {
 @media (min-width: 64rem) {
   .inst-grid { gap: var(--space-5); }
 }
+.step-title { display: block; font-weight: 700; }
+.step-sub { display: block; margin-top: 0.15rem; font-family: var(--font-sans); font-size: var(--fs-sm); color: var(--text-2); font-weight: 400; }
+.steps { gap: var(--space-4); }
 </style>

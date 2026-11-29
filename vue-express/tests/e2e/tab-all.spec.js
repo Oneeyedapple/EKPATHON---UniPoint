@@ -19,17 +19,15 @@ async function tabUntil(page, text, max = 120) {
   throw new Error(`Το Tab δεν έφτασε ποτέ στο: ${text}`);
 }
 
-test('αρχική: τίτλος, «Τώρα», QR, «Πώς λειτουργεί» και υποσέλιδο με Tab', async ({ page }) => {
+test('αρχική: τίτλος, «Τώρα», «Πώς λειτουργεί» και υποσέλιδο με Tab', async ({ page }) => {
   await page.goto('/');
   await turnOn(page);
   await tabUntil(page, 'Βρήκατε εμπόδιο; Πείτε το.');
   await tabUntil(page, /^\d+ Ανοιχτά προβλήματα$/); // αριθμός ΚΑΙ ετικέτα μαζί, όχι σκέτο «3»
   await tabUntil(page, /σημεία · \d+ ιδρύματα$/);
   await tabUntil(page, /^Αναφέρθηκε πρόβλημα|^Πολλές αναφορές/); // κατάσταση δίπλα στο σημείο
-  await tabUntil(page, 'Βλέπετε QR;');
-  await tabUntil(page, 'Σαρώστε το με την κάμερα. Ανοίγει το σημείο.');
-  await tabUntil(page, 'Σαρώστε');
-  await tabUntil(page, 'Διαλέξτε το πρόβλημα');
+  await tabUntil(page, /^Σαρώστε το QR Στην πόρτα/); // τίτλος και εξήγηση μαζί
+  await tabUntil(page, /^Διαλέξτε το πρόβλημα/);
   await tabUntil(page, 'Το UniPoint δεν είναι υπηρεσία έκτακτης ανάγκης.');
   // Ορατή εστίαση στο κείμενο.
   const outline = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);

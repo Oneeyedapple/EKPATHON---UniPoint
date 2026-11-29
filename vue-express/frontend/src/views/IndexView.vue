@@ -143,9 +143,8 @@ function sortBy(key) {
               <tr>
                 <th v-for="c in cols" :key="c.key" scope="col" :aria-sort="sortKey === c.key ? dir : 'none'" :class="{ num: !c.text }">
                   <button type="button" class="sort" :aria-describedby="c.text ? undefined : `def-${c.key}`" @click="sortBy(c.key)">
-                    <span v-if="!c.text" class="sort-icon" aria-hidden="true">{{ sortIcon(c.key) }}</span>
-                    <span>{{ t(`index.colsShort.${c.key}`) }}</span>
-                    <span v-if="c.text" class="sort-icon" aria-hidden="true">{{ sortIcon(c.key) }}</span>
+                    <!-- Το βέλος μέσα στο κείμενο: μένει κολλητά στην πρώτη λέξη και όταν ο τίτλος σπάει σε δύο γραμμές. -->
+                    <span class="sort-label"><span v-if="!c.text" class="sort-icon" aria-hidden="true">{{ sortIcon(c.key) }}&nbsp;</span>{{ t(`index.colsShort.${c.key}`) }}<span v-if="c.text" class="sort-icon" aria-hidden="true">&nbsp;{{ sortIcon(c.key) }}</span></span>
                   </button>
                 </th>
               </tr>
@@ -172,6 +171,7 @@ function sortBy(key) {
         </li>
       </ul>
 
+      <!-- ΜΙΑ εξήγηση για όλους τους αριθμούς (ορισμοί + μέθοδος), κλειστή: διαφάνεια χωρίς φόρτο. -->
       <details class="faq col-defs">
         <summary>{{ t('index.defsShow') }}</summary>
         <dl class="defs">
@@ -180,17 +180,12 @@ function sortBy(key) {
             <dd>{{ t(`index.colsDef.${c.key}`) }}</dd>
           </div>
         </dl>
+        <ul class="method">
+          <li v-for="(m, i) in tm('index.method')" :key="i">{{ m }}</li>
+        </ul>
       </details>
     </section>
 
-    <!-- Η μέθοδος είναι διαθέσιμη, αλλά κλειστή: λιγότερο κείμενο με την πρώτη ματιά. -->
-    <h2 class="bento-label index-how-h">{{ t('index.how') }}</h2>
-    <details class="faq">
-      <summary>{{ t('index.howShow') }}</summary>
-      <ul class="index-how">
-        <li v-for="(item, i) in tm('index.howItems')" :key="i">{{ item }}</li>
-      </ul>
-    </details>
 
     <template v-if="api.data.value?.departed?.length">
       <h2>{{ t('index.departed') }}</h2>
@@ -218,7 +213,9 @@ function sortBy(key) {
 
 /* Πίνακας: οι αριθμητικές επικεφαλίδες στοιχίζονται δεξιά, όπως οι αριθμοί από κάτω (το βέλος μπαίνει αριστερά). */
 .index-table th.num { text-align: right; }
-.index-table th.num .sort { justify-content: flex-end; text-align: right; margin-left: auto; }
+.index-table th.num .sort { display: block; width: 100%; text-align: right; }
+.index-table th.num { padding-left: var(--space-2); }
+.sort-label { text-wrap: balance; }
 .index-table thead th { vertical-align: bottom; text-wrap: balance; padding-inline: var(--space-3); }
 .index-table tbody th, .index-table td { padding-inline: var(--space-3); }
 .index-table tbody th, .index-table td { vertical-align: top; }
@@ -250,7 +247,6 @@ function sortBy(key) {
   .rank-bar { border: 1px solid CanvasText; }
   .rank-fill { background: Highlight; }
 }
-.index-how-h { margin-top: var(--space-8); }
-.index-how { margin: 0; padding: 0 var(--space-4) var(--space-4) var(--space-8); color: var(--text-2); }
-.index-how li { margin: 0 0 var(--space-2); }
+.method { margin: 0; padding: 0 var(--space-4) var(--space-4) var(--space-8); color: var(--text-2); }
+.method li { margin: 0 0 var(--space-1); }
 </style>

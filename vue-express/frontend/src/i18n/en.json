@@ -148,12 +148,19 @@
     "liveTitle": "Now",
     "liveAll": "All",
     "liveTotals": "{places} places · {institutions} institutions",
-    "qrTitle": "See a QR code?",
-    "qrText": "Scan it with your camera. The place opens.",
     "stepsShort": [
-      "Scan",
-      "Pick the problem",
-      "Everyone is informed"
+      {
+        "title": "Scan the QR",
+        "text": "On the door, the lift, the ramp. Or find the place with search."
+      },
+      {
+        "title": "Pick the problem",
+        "text": "Or “Works normally”, if all is fine."
+      },
+      {
+        "title": "Everyone is told",
+        "text": "On the map at once, to the institution within 15 minutes."
+      }
     ],
     "healthShort": "{ok}/{total} with no reported problem",
     "liveChanged": {
@@ -493,21 +500,11 @@
       "within72": "% within 72 hours",
       "reopens": "Reopenings"
     },
-    "how": "How it is calculated",
-    "howItems": [
-      "We count incidents from the last 90 days, except those the team rejected as fake.",
-      "First response: from when the incident was sent to the institution until the first staff action (e.g. “Seen”).",
-      "% with no response: incidents that were sent and got no response.",
-      "Fix time: from the first report until “Fixed”. % within 72 hours: incidents fixed within 3 days.",
-      "Reopenings: how many times someone pressed “Still not working” after “Fixed” or “Not found”.",
-      "Median: the middle value. One very slow incident doesn't distort the picture as much as an average would."
-    ],
     "departed": "Institutions that left",
     "departedOn": "{institution}, on {date}",
     "noData": "—",
     "sortedAsc": "ascending",
     "sortedDesc": "descending",
-    "howShow": "See how we measure",
     "lead": "How fast institutions respond and repair, over the last 90 days.",
     "rankWithin72": "Fixed within 72 hours",
     "rankFirst": "Median time to first response",
@@ -533,7 +530,7 @@
       "within72": "share of problems fixed within 3 days.",
       "reopens": "how many times someone said “Still not working” after “Fixed”."
     },
-    "defsShow": "What each column means",
+    "defsShow": "How we measure",
     "sortLabel": "Sort by",
     "sortPresets": {
       "institution": "Institution (A–Z)",
@@ -542,7 +539,11 @@
       "resolution": "Fastest fix",
       "noResponse": "Fewest with no response",
       "open": "Most open"
-    }
+    },
+    "method": [
+      "We count the last 90 days, excluding what the team rejected as fake.",
+      "Median: the middle value, so one very slow case does not distort the picture."
+    ]
   },
   "help": {
     "title": "Help",

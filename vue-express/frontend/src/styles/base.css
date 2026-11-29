@@ -314,7 +314,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* Γραμματοσειρά φιλική σε δυσλεξία */
 /* Ευανάγνωστος τρόπος: Noto Sans (με ελληνικά) και μεγαλύτερα διαστήματα. Η έρευνα (Rello & Baeza-Yates,
    ASSETS 2013) δείχνει ότι μετρούν τα διαστήματα και μια καθαρή sans, όχι μια «ειδική» γραμματοσειρά. */
-[data-a11y-dyslexia='on'] { --font-display: 'UniPoint Readable', Verdana, Tahoma, sans-serif; }
+[data-a11y-dyslexia='on'] { --font-display: 'UniPoint Readable', Verdana, Tahoma, sans-serif; --font-sans: 'UniPoint Readable', Verdana, Tahoma, sans-serif; }
 [data-a11y-dyslexia='on'] body {
   font-family: 'UniPoint Readable', Verdana, Tahoma, sans-serif;
   line-height: 1.7;

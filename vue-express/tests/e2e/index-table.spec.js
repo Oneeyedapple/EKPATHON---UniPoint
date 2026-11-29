@@ -26,7 +26,7 @@ test('φαρδύ: πίνακας χωρίς κύλιση, κελιά δεμέν�
   await expect(sortBtn).toHaveAccessibleDescription(/σημεία του ιδρύματος παρακολουθούνται/);
 
   // Ο αριθμός στοιχίζεται κάτω από την επικεφαλίδα του (ίδια δεξιά άκρη, ±2 px).
-  const hBox = await header.locator('button span').last().boundingBox();
+  const hBox = await header.locator('.sort-label').boundingBox();
   const cell = row.getByRole('cell').first();
   const cBox = await cell.boundingBox();
   const padRight = await cell.evaluate((el) => parseFloat(getComputedStyle(el).paddingRight));
@@ -38,8 +38,12 @@ test('φαρδύ: πίνακας χωρίς κύλιση, κελιά δεμέν�
   await expect(header).toHaveAttribute('aria-sort', 'ascending');
 
   // Οι ορισμοί είναι και ορατοί για όλους, σε πτυσσόμενο.
-  await page.getByText('Τι σημαίνει κάθε στήλη').click();
+  await page.getByText('Πώς μετράμε').click();
   await expect(page.locator('#def-within72')).toBeVisible();
+  // ΜΙΑ εξήγηση για όλους τους αριθμούς: ορισμοί και μέθοδος μαζί, όχι δύο πτυσσόμενα.
+  await expect(page.locator('main details')).toHaveCount(1);
+  await expect(page.getByText(/τελευταίες 90 ημέρες, χωρίς όσα η ομάδα απέρριψε/)).toBeVisible();
+  await expect(page.getByText('Δείτε πώς μετράμε')).toHaveCount(0);
 
   const axe = await new AxeBuilder({ page }).include('.all-data').analyze();
   expect(axe.violations).toEqual([]);
